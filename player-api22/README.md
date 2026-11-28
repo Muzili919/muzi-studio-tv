@@ -20,6 +20,6 @@ player-api22/build.sh
 # player-api22/out/Muzi-Player-4.0.7-muzi-api22.2-unsigned.apk
 ```
 
-核对过的产物：versionCode 423，versionName `4.0.7-muzi-api22.2`，sdkVersion 21，native-code 只有 `armeabi-v7a`，应用名「木子影界」，`studio.muzi.entry.version` 为整数 1，未签名，zip 对齐，SHA256 `e11524293c2f305fdb9dfa068c59b894235346ad32ce784f3f3ecff80228e719`。423 高于 407 和 421，低于 424、429、579、583。424 已被安卓 6 占用，所以这次不升版本号，只换版本名。登记在尚未发布的 `android51.fongmi`，`maxSdk` 为 22。
+核对过的产物：versionCode 423，versionName `4.0.7-muzi-api22.2`，sdkVersion 21，native-code 只有 `armeabi-v7a`，应用名「木子影界」，`studio.muzi.entry.version` 为整数 1，未签名，zip 对齐，SHA256 `0378976f79dcf9868e788fb36bd74ce510299b5bf73eed2fce395a381382ba58`。打开后停在首页：上面是播放历史，下面是电影推荐，分类和排序先藏起来。确定键会打开历史里的那一部；播放历史、我的与设置、切换点播源这几个列表弹出后自己拿到焦点。423 高于 407 和 421，低于 424、429、579、583。424 已被安卓 6 占用，所以这次不升版本号。上一份哈希 `e11524293c2f305fdb9dfa068c59b894235346ad32ce784f3f3ecff80228e719` 打开时停在电影列表，历史条目也吃不到确定键。登记在尚未发布的 `android51.fongmi`，`maxSdk` 为 22。
 
 `5.7.8-muzi.4` 没有做出能在 API 22 上启动又不改掉片库解析的包，原因见 `docs/releases/1.2.8.md`。

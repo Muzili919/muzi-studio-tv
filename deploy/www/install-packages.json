@@ -34,10 +34,10 @@
         "minSdk": 21,
         "abi": "armeabi-v7a",
         "entryVersion": 1,
-        "sha256": "e11524293c2f305fdb9dfa068c59b894235346ad32ce784f3f3ecff80228e719",
+        "sha256": "0378976f79dcf9868e788fb36bd74ce510299b5bf73eed2fce395a381382ba58",
         "artifact": "player-api22/out/Muzi-Player-4.0.7-muzi-api22.2-unsigned.apk",
         "build": "player-api22/build.sh",
-        "note": "Unsigned and zipaligned. versionCode stays 423 because 424 belongs to Android 6. Home opens on recommend: newest titles with a score of at least 7, gathered from up to four latest pages. Continue-watching uses every source from the last 60 days. Posters wait until scrolling settles. Not published on the live fongmi entry."
+        "note": "Unsigned and zipaligned. versionCode stays 423 because 424 belongs to Android 6. Opens on 首页 with playback history above the movie recommendations; the OK key opens a history title. Not published on the live fongmi entry."
       }
     },
     {

@@ -3,6 +3,7 @@ import org.junit.*;
 import static org.junit.Assert.*;
 import org.junit.runner.RunWith;
 import org.robolectric.*;
+import org.robolectric.shadows.ShadowDialog;
 import org.robolectric.annotation.Config;
 import android.app.Activity;
 import android.view.*;
@@ -14,11 +15,13 @@ public class HomeSurfaceTest {
  Activity activity;HomeSurface surface;
  @Before public void setup(){activity=Robolectric.buildActivity(Activity.class).setup().get();FrameLayout root=new FrameLayout(activity);activity.setContentView(root);HomeSurface.install(activity);surface=HomeSurface.find(activity);}
  @After public void tearDown(){activity.finish();if(surface!=null){surface.worker.shutdownNow();surface.images.shutdownNow();}}
- @Test public void defaultIsMoviesRecommend(){assertNotNull(surface);assertEquals(0,surface.category);assertEquals("recommend",surface.order);assertEquals("推荐",((Button)surface.sort.getChildAt(1)).getText().toString());assertTrue(surface.heading.getText().toString().contains("电影 · 推荐"));}
- @Test public void allNavigationEntriesPresent(){assertEquals(6,surface.nav.getChildCount());assertEquals("搜索",((Button)surface.nav.getChildAt(5)).getText().toString());}
+ @Test public void defaultIsHomeNotTheCategoryList(){assertNotNull(surface);assertEquals(-1,surface.category);assertEquals("首页",((Button)surface.nav.getChildAt(0)).getText().toString());assertEquals("电影",((Button)surface.nav.getChildAt(1)).getText().toString());assertEquals("首页",surface.heading.getText().toString());assertEquals(View.GONE,surface.sortScroll.getVisibility());assertEquals(View.GONE,surface.regionScroll.getVisibility());}
+ @Test public void allNavigationEntriesPresent(){assertEquals(7,surface.nav.getChildCount());assertEquals("搜索",((Button)surface.nav.getChildAt(6)).getText().toString());}
  @Test public void categoryResetsInvalidFilters(){surface.genre="恐怖";surface.area="欧美";surface.order="hot";surface.choose(4);assertEquals("全部",surface.genre);assertEquals("全部",surface.area);assertEquals("recommend",surface.order);assertEquals(7,surface.regions.getChildCount());assertEquals("乒乓球",((Button)surface.regions.getChildAt(5)).getText().toString());}
  @Test public void originalHomeHiddenWithoutDestroyingIt(){ViewGroup content=activity.findViewById(android.R.id.content);assertEquals(2,content.getChildCount());assertEquals(View.GONE,content.getChildAt(0).getVisibility());HomeSurface.install(activity);assertEquals(2,content.getChildCount());}
- @Test public void searchUsesOriginalActivity(){surface.nav.getChildAt(5).performClick();assertTrue(Shadows.shadowOf(activity).getNextStartedActivity().getComponent().getClassName().endsWith("SearchActivity"));}
+ @Test public void searchUsesOriginalActivity(){surface.nav.getChildAt(6).performClick();assertTrue(Shadows.shadowOf(activity).getNextStartedActivity().getComponent().getClassName().endsWith("SearchActivity"));}
+ @Test public void historyConfirmKeyOpensTheRecord(){java.util.ArrayList<String[]> rows=new java.util.ArrayList<String[]>();rows.add(new String[]{"site","1","片名","http://x"});surface.bindHistory(rows);Button record=(Button)surface.history.getChildAt(1);final boolean[] opened={false};record.setOnClickListener(v->opened[0]=true);assertTrue(record.dispatchKeyEvent(new KeyEvent(KeyEvent.ACTION_DOWN, KeyEvent.KEYCODE_DPAD_CENTER)));assertTrue(opened[0]);assertTrue(record.dispatchKeyEvent(new KeyEvent(KeyEvent.ACTION_DOWN, KeyEvent.KEYCODE_ENTER)));}
+ @Test public void historyDialogFocusesTheList(){surface.showChoices("播放历史",new String[]{"片名"},(d,w)->{});org.robolectric.shadows.ShadowLooper.idleMainLooper();android.app.Dialog dialog=ShadowDialog.getLatestDialog();assertTrue(dialog.isShowing());assertTrue(dialog.getCurrentFocus() instanceof ListView);}
  @Test public void fixedRowsOutsidePosterGrid(){assertSame(surface,surface.grid.getParent());assertNotSame(surface.grid,surface.regions.getParent());assertNotSame(surface.grid,surface.sort.getParent());}
  @Test public void genreAreaOrderCompose()throws Exception{JSONArray rows=new JSONArray();rows.put(row("a","欧美","科幻",8));rows.put(row("b","日韩","科幻",9));rows.put(row("c","欧美","恐怖",9));JSONObject result=HomeSurface.localPage(rows,"1","recommend","欧美","科幻",1);assertEquals(1,result.getInt("total"));assertEquals("a",result.getJSONArray("list").getJSONObject(0).getString("vod_name"));}
  @Test public void recommendPutsNewerHighScoreAhead()throws Exception{JSONArray rows=new JSONArray();rows.put(row("old","欧美","科幻",9).put("vod_time","2024-01-02"));rows.put(row("fresh","欧美","科幻",7).put("vod_time","2026-11-28"));rows.put(row("low","欧美","科幻",5).put("vod_time","2026-11-28"));JSONObject result=HomeSurface.localPage(rows,"1","recommend","全部","全部",1);assertEquals(2,result.getInt("total"));assertEquals("fresh",result.getJSONArray("list").getJSONObject(0).getString("vod_name"));assertEquals("old",result.getJSONArray("list").getJSONObject(1).getString("vod_name"));}
