@@ -22,10 +22,10 @@ printf 'sdk.dir=%s\n' "$SDK" > "$WORK/local.properties"
 APK="$WORK/app/build/outputs/apk/leanbackArmeabi_v7a/release/leanback-armeabi_v7a.apk"
 OUT="$ROOT/out"
 mkdir -p "$OUT"
-cp "$APK" "$OUT/muzi-player-4.0.7-muzi-api22-armeabi-v7a-unsigned.apk"
+cp "$APK" "$OUT/Muzi-Player-4.0.7-muzi-api22.1-unsigned.apk"
 AAPT=$(find "$SDK/build-tools" -name aapt | sort | tail -1)
 echo "---- badging ----"
-"$AAPT" dump badging "$OUT/muzi-player-4.0.7-muzi-api22-armeabi-v7a-unsigned.apk" | awk '/^package:|sdkVersion|native-code|application-label:/'
+"$AAPT" dump badging "$OUT/Muzi-Player-4.0.7-muzi-api22.1-unsigned.apk" | awk '/^package:|sdkVersion|native-code|application-label:/'
 echo "---- sha256 ----"
-sha256sum "$OUT/muzi-player-4.0.7-muzi-api22-armeabi-v7a-unsigned.apk"
+sha256sum "$OUT/Muzi-Player-4.0.7-muzi-api22.1-unsigned.apk"
 echo "Unsigned and zipaligned. Sign it with the existing release key before installing."

@@ -19,7 +19,7 @@
     "published": false,
     "note": "Android 5.1 channel for the same release as the official players. Desktop reads it only when SDK is 22 or lower. Do not copy these objects over studio, fongmi, or fongmiModern.",
     "release": "muzi-tv-2026.11.22-r4",
-    "lineup": "Live and VOD stay two desktop entries into one player. API 22 installs android51.fongmi, API 23 installs fongmi, API 24+ installs fongmiModern. Publish those three artifacts together when a release updates, and raise android51.fongmi.versionCode inside the unused band 408-420 or 423.",
+    "lineup": "Live and VOD stay two desktop entries into one player. API 22 installs android51.fongmi, API 23 installs fongmi, API 24+ installs fongmiModern. Publish those three artifacts together when a release updates, and raise android51.fongmi.versionCode inside the unused band 408-420.",
     "studio": {
       "package": "studio.muzi.tv",
       "versionCode": 129,
@@ -32,9 +32,9 @@
     },
     "fongmi": {
       "package": "com.fongmi.android.tv",
-      "versionCode": 421,
-      "versionName": "4.0.7-muzi.17-api22",
-      "minSdk": 22,
+      "versionCode": 423,
+      "versionName": "4.0.7-muzi-api22.1",
+      "minSdk": 21,
       "maxSdk": 22,
       "abi": "armeabi-v7a",
       "label": "木子影界",
@@ -42,10 +42,9 @@
       "liveSeed": "https://zhishixingqiu.top/tv/fongmi.json",
       "published": false,
       "unsigned": true,
-      "sha256": "ba13b40f470ebad0f467c84d72a3c9819354841f6089b9e324e864da45b1e51d",
-      "artifact": "player-api22/out/Muzi-Player-4.0.7-muzi.17-api22-unsigned.apk",
-      "sourceSha256": "7f45652bf2fc4152941ab96957038e53a4dc42f3866878a8a682684a4ac4741c",
-      "note": "Retargeted from official 4.0.7-muzi.17, not a from-scratch rebuild. versionCode 421 is unused and below 424/429/579/583, so it cannot replace those players. 407 was the earlier divergent build; 408-420 and 423 remain for later API 22 updates. No url, so this listing is not a live download. Sign locally before install."
+      "sha256": "d8cd2fed9cf4c28cb07640b78db1615079e0784c01b051b02e818b21cb9192c4",
+      "artifact": "player-api22/out/Muzi-Player-4.0.7-muzi-api22.1-unsigned.apk",
+      "note": "Source build of the 4.0.7 catalog home with reused poster cells, a visible continue-watching row, and recommend ranked by newest high score. versionCode 423 upgrades 407 and the 421 official-bytes port, and stays below 424/429/579/583. 408-420 remain. No url, so this listing is not a live download. Sign locally before install."
     }
   }
 }

@@ -11,8 +11,15 @@ player-api22/port.sh /path/to/FongMi-4.0.7-muzi.17.apk
 
 脚本先核对官方包 SHA256 `7f45652bf2fc4152941ab96957038e53a4dc42f3866878a8a682684a4ac4741c`，再把 API 22 不存在的 Java 8 类型名改到额外 dex 里的同长度替身，并用 apktool 把 minSdk 改为 22、versionCode 改为 421、versionName 改为 `4.0.7-muzi.17-api22`。不读取签名钥匙。
 
-核对过的产物：versionCode 421，minSdk 22，native-code 只有 `armeabi-v7a`，应用名「木子影界」，`studio.muzi.entry.version` 为整数 1，SHA256 `ba13b40f470ebad0f467c84d72a3c9819354841f6089b9e324e864da45b1e51d`。
+核对过的 421 产物：minSdk 22，native-code 只有 `armeabi-v7a`，应用名「木子影界」，`studio.muzi.entry.version` 为整数 1，SHA256 `ba13b40f470ebad0f467c84d72a3c9819354841f6089b9e324e864da45b1e51d`。这份包保留官方首页，没有下面三项改动。
 
-421 低于 424、429、579、583。登记在 `deploy/www/version.json` 的 `android51.fongmi`，`published` 为 false，`maxSdk` 为 22。下一次 5.1 播放器继续用还没占用的 408–420 或 423，和安卓 6、安卓 7 及以上的包同一批发布。
+安卓 5.1 电视上已安装的 407 用的是源码首页。那一版海报格子每次滚动都拆掉重建，继续观看不在主页上，推荐又按分数把旧片留在最前。修正包用 `player-api22/build.sh`：
 
-`5.7.8-muzi.4` 没有做出能在 API 22 上启动又不改掉片库解析的包，原因见 `docs/releases/1.2.8.md`。`build.sh` 是更早从上游源码编出来的 407，桌面 1.2.8 会因为它缺少 `entry.version` 而打不开直播电视。
+```bash
+player-api22/build.sh
+# player-api22/out/Muzi-Player-4.0.7-muzi-api22.1-unsigned.apk
+```
+
+核对过的产物：versionCode 423，versionName `4.0.7-muzi-api22.1`，sdkVersion 21，native-code 只有 `armeabi-v7a`，应用名「木子影界」，`studio.muzi.entry.version` 为整数 1，未签名，zip 对齐，SHA256 `d8cd2fed9cf4c28cb07640b78db1615079e0784c01b051b02e818b21cb9192c4`。423 高于 407 和 421，低于 424、429、579、583。登记在尚未发布的 `android51.fongmi`，`maxSdk` 为 22。之后的 5.1 播放器用还没占用的 408–420。
+
+`5.7.8-muzi.4` 没有做出能在 API 22 上启动又不改掉片库解析的包，原因见 `docs/releases/1.2.8.md`。
