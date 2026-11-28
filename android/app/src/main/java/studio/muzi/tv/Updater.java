@@ -107,12 +107,31 @@ public final class Updater {
     static boolean publishable(JSONObject o){
         return o!=null&&o.optString("url","").startsWith("https://")&&o.optString("sha256","").matches("(?i)[0-9a-f]{64}");
     }
+    static final String PLAYER_PACKAGE="com.fongmi.android.tv";
+    static final String DESKTOP_PACKAGE="studio.muzi.tv";
     static JSONObject targetObject(JSONObject v,String target){
         if(target.startsWith("android51.")){
             JSONObject channel=v.optJSONObject("android51");
             return channel==null?null:channel.optJSONObject(target.substring("android51.".length()));
         }
         return v.optJSONObject(target);
+    }
+    /** Player channels stay on the player package. fongmiModern does not end with "fongmi". */
+    static String packageFor(String target){
+        if("fongmi".equals(target)||"fongmiModern".equals(target)||"android51.fongmi".equals(target))return PLAYER_PACKAGE;
+        if("studio".equals(target)||"android51.studio".equals(target))return DESKTOP_PACKAGE;
+        throw new IllegalArgumentException("未知更新通道");
+    }
+    static void requirePackage(JSONObject o,String pkg){
+        if(o!=null&&!pkg.equals(o.optString("package",pkg)))throw new IllegalArgumentException("更新包名不匹配");
+    }
+    /** Channel selected for this device, then the package-name check offer() enforces. Empty when nothing is offered. */
+    static String channelPackage(JSONObject v,int studio,int player,int sdk){
+        String target=nextTarget(v,studio,player,sdk);
+        if(target.isEmpty())return "";
+        String pkg=packageFor(target);
+        requirePackage(targetObject(v,target),pkg);
+        return pkg;
     }
     static String nextTarget(JSONObject v,int studio,int player,int sdk){
         JSONObject modern=v.optJSONObject("fongmiModern"),f=v.optJSONObject("fongmi"),s=v.optJSONObject("studio");
@@ -131,7 +150,7 @@ public final class Updater {
         if(sdk<=22&&fitsSdk(api22Desktop,sdk)&&publishable(api22Desktop)&&api22Desktop.optLong("versionCode",0)>studio)return "android51.studio";
         return "";
     }
-    private static void offerUpdates(Activity a,JSONObject v,boolean manual){String target=nextTarget(v,(int)installedCode(a,a.getPackageName()),(int)installedCode(a,"com.fongmi.android.tv"),Build.VERSION.SDK_INT);if(target.isEmpty()){if(manual)a.runOnUiThread(()->Toast.makeText(a,"桌面与播放器已是当前系统的最新版本",Toast.LENGTH_SHORT).show());return;}boolean player=target.endsWith("fongmi");offer(a,targetObject(v,target),player?"com.fongmi.android.tv":a.getPackageName(),player?"木子影界":"木子桌面",manual);}
+    private static void offerUpdates(Activity a,JSONObject v,boolean manual){String target=nextTarget(v,(int)installedCode(a,a.getPackageName()),(int)installedCode(a,PLAYER_PACKAGE),Build.VERSION.SDK_INT);if(target.isEmpty()){if(manual)a.runOnUiThread(()->Toast.makeText(a,"桌面与播放器已是当前系统的最新版本",Toast.LENGTH_SHORT).show());return;}String pkg=packageFor(target);JSONObject o=targetObject(v,target);requirePackage(o,pkg);offer(a,o,pkg,PLAYER_PACKAGE.equals(pkg)?"木子影界":"木子桌面",manual);}
 
     private static void offer(final Activity a, final JSONObject o, String pkg, final String label, final boolean manual) {
         if (o == null) return;
@@ -139,7 +158,7 @@ public final class Updater {
         if (remote <= local) { if(manual) a.runOnUiThread(() -> Toast.makeText(a, "当前已是最新版本", Toast.LENGTH_SHORT).show()); return; }
         if (!fitsSdk(o, Build.VERSION.SDK_INT)) { if(manual) a.runOnUiThread(() -> Toast.makeText(a, "新版本不兼容当前系统", Toast.LENGTH_LONG).show()); return; }
         final String url = o.optString("url"), sha = o.optString("sha256"), name = o.optString("versionName");
-        if(!pkg.equals(o.optString("package",pkg)))throw new IllegalArgumentException("更新包名不匹配");
+        requirePackage(o,pkg);
         android.content.SharedPreferences prefs=a.getSharedPreferences("updater",0);
         if(!manual&&prefs.getLong("deferCode",0)==remote&&prefs.getLong("deferUntil",0)>System.currentTimeMillis())return;
         download(a,url,sha,pkg,name,remote,manual);

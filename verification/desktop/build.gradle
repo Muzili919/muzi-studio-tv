@@ -19,4 +19,4 @@ tasks.register('extractAarJars', Copy) {
 tasks.named('compileTestJava').configure { dependsOn 'extractAarJars' }
 tasks.named('test').configure { dependsOn 'extractAarJars' }
 sourceSets {main.java.srcDirs=[];test.java.srcDirs=['testsrc']}
-compileJava {source fileTree('../../android/app/src/main/java'){include '**/DesktopView.java','**/LakeMotion.java','**/Updater.java','**/SdkCompat.java','**/LegacyTls.java','**/ApkProvider.java'};source fileTree('stubs')}
+compileJava {source fileTree('../../android/app/src/main/java'){include '**/DesktopView.java','**/LakeMotion.java','**/Updater.java','**/SdkCompat.java','**/LegacyTls.java','**/ApkProvider.java','**/HomeBoot.java','**/BootReceiver.java','**/BootFollowReceiver.java'};source fileTree('stubs')}

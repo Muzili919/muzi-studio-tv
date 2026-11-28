@@ -165,6 +165,7 @@ public class MainActivity extends Activity {
         new Thread(MultiSource::applyRank).start();
         this.libraryTab = -1;
         showHome();
+        HomeBoot.prepare(this);
     }
 
     /** 客厅 = 米家激光投影 MiProjA1；其他（MiTV4A）= 卧室。 */
@@ -733,7 +734,7 @@ public class MainActivity extends Activity {
         addButton(this.content, "开机广告清理说明", new Runnable() {
             @Override public void run() { showDebloatHelp(); }
         });
-        this.content.addView(text("不使用 root，不卸载系统应用。系统若不允许更换默认桌面，用 HOME 键转跳或开机自启。", 16));
+        this.content.addView(text("不使用 root，不卸载系统应用。开机自启默认打开。安卓 5.1 不能把木子桌面写成默认桌面，开机后会再把它拉到前面。原桌面仍盖住画面时，HOME 键转跳要在无障碍里手动打开一次。", 16));
     }
 
     String defaultHomeLabel() {
@@ -741,9 +742,7 @@ public class MainActivity extends Activity {
     }
 
     boolean isDefaultHome() {
-        Intent home = new Intent(Intent.ACTION_MAIN).addCategory(Intent.CATEGORY_HOME);
-        android.content.pm.ResolveInfo info = getPackageManager().resolveActivity(home, android.content.pm.PackageManager.MATCH_DEFAULT_ONLY);
-        return info != null && info.activityInfo != null && getPackageName().equals(info.activityInfo.packageName);
+        return HomeBoot.isDefaultHome(this);
     }
 
     void requestDefaultHome() {
