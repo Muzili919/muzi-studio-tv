@@ -1,1 +1,4 @@
-<resources><string name="app_name">木子桌面</string></resources>
+<resources>
+    <string name="app_name">木子桌面</string>
+    <string name="home_redirect_desc">按下 HOME 键，或小米原桌面重新出现时，回到木子桌面。不卸载系统桌面，可在无障碍设置里关闭。</string>
+</resources>

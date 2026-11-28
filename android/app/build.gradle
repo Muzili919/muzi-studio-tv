@@ -20,11 +20,14 @@ android {
  buildFeatures { buildConfig true }
  defaultConfig {
   applicationId 'studio.muzi.tv'
-  minSdk 23
+  // 1.2.8 is the first desktop that installs on Android 5.1 (API 22) and the
+  // same package used on Android 6 and newer. Live 1.2.7 is versionCode 128.
+  minSdk 22
   targetSdk 34
-  versionCode = (project.findProperty('muziVersionCode') ?: '127').toInteger()
-  versionName = (project.findProperty('muziVersionName') ?: '1.2.6').toString()
+  versionCode = (project.findProperty('muziVersionCode') ?: '129').toInteger()
+  versionName = (project.findProperty('muziVersionName') ?: '1.2.8').toString()
   buildConfigField 'String', 'UPDATE_URL', '"' + muziUpdate.replace('\\', '\\\\').replace('"', '\\"') + '"'
+  ndk { abiFilters 'armeabi-v7a' }
  }
  signingConfigs {
   release {
@@ -46,6 +49,11 @@ android {
  compileOptions {
   sourceCompatibility JavaVersion.VERSION_1_8
   targetCompatibility JavaVersion.VERSION_1_8
+ }
+ applicationVariants.configureEach { variant ->
+  variant.outputs.configureEach { output ->
+   if (variant.buildType.name == 'debug') output.outputFileName = "muzi-studio-${variant.versionName}-sideload.apk"
+  }
  }
 }
 

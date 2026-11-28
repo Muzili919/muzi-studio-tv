@@ -12,6 +12,8 @@
    可用 studio 的「HOME 键转跳」（无障碍服务）或「开机自启」作为替代。
 5. 恢复：`adb shell pm enable <包名>`。
 
-English: everything is done over ADB without root; packages are disabled with `pm disable-user`, never uninstalled, and can be re-enabled with `pm enable`. On Android 8+ you can set studio as the default home; on older sets use the HOME-key redirect or start-on-boot fallback.
+桌面 1.2.8 的「设置 → 开机与默认桌面」包含同一套可恢复操作：尝试打开系统的默认桌面设置、打开无障碍里的 HOME 键转跳、开关开机自启，以及上面的 ADB 清理说明。应用本身不执行 `pm disable-user`，也不卸载系统应用。
+
+English: everything is done over ADB without root; packages are disabled with `pm disable-user`, never uninstalled, and can be re-enabled with `pm enable`. On Android 8+ you can set studio as the default home; on older sets use the HOME-key redirect or start-on-boot fallback. Desktop 1.2.8 exposes those three fallbacks under Settings, and shows these ADB steps. The app does not run `pm disable-user` itself.
 
 延伸参考 / See also: [cleanyourtv](https://github.com/Gathin23/cleanyourtv) 的分品牌禁用清单（MIT）。

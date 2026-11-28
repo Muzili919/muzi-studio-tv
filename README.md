@@ -1,8 +1,8 @@
 # muzi studio TV
 
-Android TV（Android 6.0+ / API 23）电视桌面：木子影界、直播电视、自选应用与设置入口；添加和移除应用在设置中，支持上下翻页。支持清晰星空壁纸、连续水波、流星、开机检查和下载更新、HOME键返回。普通设备安装更新仍可能需要系统确认。
+Android TV 桌面。1.2.8 起同一安装包支持 Android 5.1（API 22）以及 Android 6 和更高版本：木子影界、直播电视、自选应用与设置入口；设置里可以设默认桌面，系统不允许时用 HOME 键转跳和开机自启。添加和移除应用在设置中，支持上下翻页。支持清晰星空壁纸、连续水波、流星、开机检查和下载更新。普通设备安装更新仍可能需要系统确认。
 
-A native Android TV home (API23+) with separate VOD/live entries, customizable app shortcuts, gentle lake motion and startup update checks. System installation approval may still be required.
+A native Android TV home. From 1.2.8 the same package installs on Android 5.1 (API 22) and on Android 6 and newer, with VOD/live entries, customizable shortcuts, default-home setup, and the HOME-key / boot fallbacks. System installation approval may still be required.
 
 ## 最新安卓6安装包
 
@@ -15,6 +15,18 @@ A native Android TV home (API23+) with separate VOD/live entries, customizable a
 - `fongmi-config/` — FongMi 配置与直播列表示例（接口均为占位）/ FongMi config & playlist examples (placeholders)
 - `deploy/` — 服务端部署（nginx 片段、systemd、version.json）/ server deploy files
 - `docs/debloat.md` — 去开机广告、默认桌面说明 / debloat & default-home notes
+
+## 1.2.8 / Android 5.1
+
+桌面版本号 129 / 1.2.8，minSdk 22。可安装的调试签名包：
+
+```bash
+cd android
+./gradlew assembleDebug
+# android/app/build/outputs/apk/debug/muzi-studio-1.2.8-sideload.apk
+```
+
+正式签名仍用原来的 `MUZI_KEYSTORE` 执行 `./gradlew assembleRelease`。没有这把钥匙时 release 包未签名，不能直接安装。不要把调试签名包同步到现有 Android 6/7+ 电视的联网升级清单，签名不同会被拒绝覆盖。播放器组合没有改：安卓 6 仍是 4.0.7-muzi 线，安卓 7 及以上仍是 5.7.8，不要互相覆盖。说明见 [1.2.8 发布说明](docs/releases/1.2.8.md)。
 
 ## 构建 / Build
 ```bash

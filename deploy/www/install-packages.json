@@ -1,7 +1,39 @@
 {
   "desktopUniversal": true,
   "playerPackagesUnchanged": false,
+  "desktopRelease": {
+    "package": "studio.muzi.tv",
+    "versionCode": 129,
+    "versionName": "1.2.8",
+    "minSdk": 22,
+    "note": "One desktop APK for Android 5.1, Android 6, and Android 7+. No native code, so armeabi-v7a and arm64 devices can install it. The sideload build is debug-signed; production televisions that already have 1.2.7 need the existing release key before this replaces the live studio entry."
+  },
   "profiles": [
+    {
+      "name": "安卓5.1组合",
+      "minSdk": 22,
+      "maxSdk": 22,
+      "abis": [
+        "armeabi-v7a"
+      ],
+      "desktop": {
+        "package": "studio.muzi.tv",
+        "versionCode": 129,
+        "versionName": "1.2.8",
+        "minSdk": 22,
+        "sha256": "91db6bd49ef42a321820414c4fee831f656d4924a6543fb1d38c0b5b64f6d48d",
+        "artifact": "android/app/build/outputs/apk/debug/muzi-studio-1.2.8-sideload.apk"
+      },
+      "player": {
+        "status": "not-built",
+        "package": "com.fongmi.android.tv",
+        "baseline": "FongMi/TV 6f0d2b5a08e0f324502d480e3b0f83232b9c3947",
+        "versionName": "4.0.7-api22",
+        "versionCode": 407,
+        "minSdk": 21,
+        "note": "Upstream 4.0.7 at that commit is minSdk 21 with an armeabi-v7a flavor. versionCode 407 cannot replace muzi.12/17 (424/429) or 5.7.8 (579/583). A from-source build still fails: app/libs/*.aar is not in git, and compilation misses danmaku, the Media3 FFmpeg extension, and the DLNA cast library. The packaged muzi.12 dex references 1124 APIs that do not exist on API 22, so its manifest cannot simply be lowered."
+      }
+    },
     {
       "name": "安卓6兼容组合",
       "minSdk": 23,

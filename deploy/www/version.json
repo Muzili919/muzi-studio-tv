@@ -14,5 +14,19 @@
     "url": "https://zhishixingqiu.top/tv/apk/muzi-player-4.0.7-muzi.12.apk",
     "sha256": "6f6b16ae589b1c8780440cc8999bc7486296453f3315597270c0318222f9e6b4",
     "minSdk": 23
+  },
+  "android51": {
+    "published": false,
+    "note": "Android 5.1 channel. The updater in desktop 1.2.8 reads this only when SDK is 22 or lower. It does not replace studio or fongmi, and it is not offered on Android 6 or Android 7+.",
+    "studio": {
+      "package": "studio.muzi.tv",
+      "versionCode": 129,
+      "versionName": "1.2.8",
+      "minSdk": 22,
+      "maxSdk": 22,
+      "abi": "no native code; installs on armeabi-v7a",
+      "signature": "Android Debug sideload certificate. Re-sign with MUZI_KEYSTORE before publishing to devices that already use the production key.",
+      "sha256": "91db6bd49ef42a321820414c4fee831f656d4924a6543fb1d38c0b5b64f6d48d"
+    }
   }
 }

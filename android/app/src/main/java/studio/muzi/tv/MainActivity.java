@@ -367,8 +367,12 @@ public class MainActivity extends Activity {
         installPickedApk(data.getData());
     }
 
-    @Override public void onRequestPermissionsResult(int request,String[] permissions,int[] results){
-        super.onRequestPermissionsResult(request,permissions,results);
+    @Override
+    @android.annotation.TargetApi(23)
+    public void onRequestPermissionsResult(int request,String[] permissions,int[] results){
+        // Activity.onRequestPermissionsResult arrived in API 23. Calling super fails
+        // verification on API 22. The base implementation does not dispatch anything
+        // this app relies on.
         if(request==Updater.REQUEST_STORAGE&&results.length>0&&results[0]==android.content.pm.PackageManager.PERMISSION_GRANTED)Updater.check(this);
     }
 
@@ -672,6 +676,9 @@ public class MainActivity extends Activity {
     void showSettings() {
         page("设置");
         this.screen = "settings";
+        addButton(this.content, "开机与默认桌面", new Runnable() {
+            @Override public void run() { showHomeSetup(); }
+        });
         addButton(this.content, "电视系统设置", new Runnable() { // from class: studio.muzi.tv.MainActivity$$ExternalSyntheticLambda49
             @Override // java.lang.Runnable
             public final void run() {
@@ -709,6 +716,89 @@ public class MainActivity extends Activity {
             this.content.addView(text("版本 " + info.versionName + " (" + info.versionCode + ")", 15));
         } catch (Exception e) {
         }
+    }
+
+    void showHomeSetup() {
+        page("开机与默认桌面");
+        this.screen = "home-setup";
+        addButton(this.content, defaultHomeLabel(), new Runnable() {
+            @Override public void run() { requestDefaultHome(); }
+        });
+        addButton(this.content, homeRedirectLabel(), new Runnable() {
+            @Override public void run() { openHomeRedirectSettings(); }
+        });
+        addButton(this.content, bootStartLabel(), new Runnable() {
+            @Override public void run() { toggleBootStart(); }
+        });
+        addButton(this.content, "开机广告清理说明", new Runnable() {
+            @Override public void run() { showDebloatHelp(); }
+        });
+        this.content.addView(text("不使用 root，不卸载系统应用。系统若不允许更换默认桌面，用 HOME 键转跳或开机自启。", 16));
+    }
+
+    String defaultHomeLabel() {
+        return isDefaultHome() ? "已是默认桌面" : "设为默认桌面";
+    }
+
+    boolean isDefaultHome() {
+        Intent home = new Intent(Intent.ACTION_MAIN).addCategory(Intent.CATEGORY_HOME);
+        android.content.pm.ResolveInfo info = getPackageManager().resolveActivity(home, android.content.pm.PackageManager.MATCH_DEFAULT_ONLY);
+        return info != null && info.activityInfo != null && getPackageName().equals(info.activityInfo.packageName);
+    }
+
+    void requestDefaultHome() {
+        try {
+            startActivity(new Intent(android.provider.Settings.ACTION_HOME_SETTINGS));
+        } catch (Exception first) {
+            try {
+                Intent chooser = new Intent(Intent.ACTION_MAIN).addCategory(Intent.CATEGORY_HOME);
+                chooser.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
+                startActivity(chooser);
+            } catch (Exception second) {
+                toast("系统不允许更换默认桌面，请开启 HOME 键转跳或开机自启");
+            }
+        }
+    }
+
+    String homeRedirectLabel() {
+        String enabled = android.provider.Settings.Secure.getString(getContentResolver(), android.provider.Settings.Secure.ENABLED_ACCESSIBILITY_SERVICES);
+        boolean on = enabled != null && enabled.contains(getPackageName() + "/");
+        return on ? "HOME 键转跳已开启" : "开启 HOME 键转跳";
+    }
+
+    void openHomeRedirectSettings() {
+        try {
+            startActivity(new Intent(android.provider.Settings.ACTION_ACCESSIBILITY_SETTINGS));
+            toast("请打开「木子桌面」的 HOME 键转跳");
+        } catch (Exception e) {
+            toast("请到系统设置的无障碍中打开木子桌面");
+        }
+    }
+
+    String bootStartLabel() {
+        return new java.io.File(getFilesDir(), "disable-home-redirect").exists() ? "开机自启已关闭 · 点此打开" : "开机自启已打开 · 点此关闭";
+    }
+
+    void toggleBootStart() {
+        java.io.File flag = new java.io.File(getFilesDir(), "disable-home-redirect");
+        try {
+            if (flag.exists()) {
+                if (!flag.delete()) toast("暂时无法打开开机自启");
+                else toast("开机后会打开木子桌面");
+            } else if (!flag.createNewFile()) {
+                toast("暂时无法关闭开机自启");
+            } else toast("已关闭开机自启，可再打开");
+        } catch (Exception e) {
+            toast("暂时无法更改开机自启");
+        }
+        showHomeSetup();
+    }
+
+    void showDebloatHelp() {
+        TextView body = text("不需要 root，也不卸载任何系统应用，之后都可以恢复。\n\n1. 在电视上允许 ADB 调试。电脑执行 adb connect 电视IP:5555，并在电视上点始终允许。\n2. 先在系统设置里关闭「开机广告 / 开机推荐」。\n3. 电脑查看广告相关包：adb shell pm list packages | grep -iE 'ad|splash|advert'。确认不是要保留的应用后，再执行 adb shell pm disable-user --user 0 包名。\n4. Android 8 及以上通常可以把木子桌面设为默认桌面。更旧的小米系统若不允许停用原桌面，使用本页的 HOME 键转跳或开机自启。\n5. 恢复被停用的包：adb shell pm enable 包名。\n\n本机不会执行这些命令，也不会禁用小米桌面本身。", 16);
+        android.widget.ScrollView scroll = new android.widget.ScrollView(this);
+        scroll.addView(body);
+        new AlertDialog.Builder(this).setTitle("开机广告清理").setView(scroll).setPositiveButton("返回", null).show();
     }
 
     /* JADX INFO: Access modifiers changed from: package-private */
