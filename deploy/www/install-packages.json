@@ -29,15 +29,15 @@
         "published": false,
         "package": "com.fongmi.android.tv",
         "baseline": "FongMi 4.0.7 commit 6f0d2b5a08 plus the catalog home",
-        "versionName": "4.0.7-muzi-api22.1",
+        "versionName": "4.0.7-muzi-api22.2",
         "versionCode": 423,
         "minSdk": 21,
         "abi": "armeabi-v7a",
         "entryVersion": 1,
-        "sha256": "d8cd2fed9cf4c28cb07640b78db1615079e0784c01b051b02e818b21cb9192c4",
-        "artifact": "player-api22/out/Muzi-Player-4.0.7-muzi-api22.1-unsigned.apk",
+        "sha256": "e11524293c2f305fdb9dfa068c59b894235346ad32ce784f3f3ecff80228e719",
+        "artifact": "player-api22/out/Muzi-Player-4.0.7-muzi-api22.2-unsigned.apk",
         "build": "player-api22/build.sh",
-        "note": "Unsigned and zipaligned. Upgrades the installed 407 home: recycled poster cells, a continue-watching row, and recommend sorted by newest title with a high score. versionCode 423 cannot replace Android 6 (424/429) or Android 7+ (579/583). Not published on the live fongmi entry."
+        "note": "Unsigned and zipaligned. versionCode stays 423 because 424 belongs to Android 6. Home opens on recommend: newest titles with a score of at least 7, gathered from up to four latest pages. Continue-watching uses every source from the last 60 days. Posters wait until scrolling settles. Not published on the live fongmi entry."
       }
     },
     {

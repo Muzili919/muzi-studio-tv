@@ -33,7 +33,7 @@
     "fongmi": {
       "package": "com.fongmi.android.tv",
       "versionCode": 423,
-      "versionName": "4.0.7-muzi-api22.1",
+      "versionName": "4.0.7-muzi-api22.2",
       "minSdk": 21,
       "maxSdk": 22,
       "abi": "armeabi-v7a",
@@ -42,9 +42,9 @@
       "liveSeed": "https://zhishixingqiu.top/tv/fongmi.json",
       "published": false,
       "unsigned": true,
-      "sha256": "d8cd2fed9cf4c28cb07640b78db1615079e0784c01b051b02e818b21cb9192c4",
-      "artifact": "player-api22/out/Muzi-Player-4.0.7-muzi-api22.1-unsigned.apk",
-      "note": "Source build of the 4.0.7 catalog home with reused poster cells, a visible continue-watching row, and recommend ranked by newest high score. versionCode 423 upgrades 407 and the 421 official-bytes port, and stays below 424/429/579/583. 408-420 remain. No url, so this listing is not a live download. Sign locally before install."
+      "sha256": "e11524293c2f305fdb9dfa068c59b894235346ad32ce784f3f3ecff80228e719",
+      "artifact": "player-api22/out/Muzi-Player-4.0.7-muzi-api22.2-unsigned.apk",
+      "note": "Source build of the 4.0.7 catalog home. Posters decode after movement settles, continue-watching merges every source from the last 60 days without rebuilding an unchanged row, and recommend opens by default as the newest titles scored at least 7 across up to four latest pages. versionCode stays 423 because 424 is the Android 6 player. It still upgrades 407 and 421, and stays below 424/429/579/583. No url, so this listing is not a live download. Sign locally before install."
     }
   }
 }
