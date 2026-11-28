@@ -6,7 +6,7 @@
 |---|---|
 | `www/version.json` | studio 自动更新清单（versionCode / url / sha256）/ auto-update manifest |
 | `../fongmi-config/fongmi.example.json` | FongMi 配置示例（片源均为占位）/ FongMi config example, placeholder sources |
-| `www/live-all-v3.m3u` | 播放器直播表。线上 `fongmi.json` 的 `lives` 指向这个地址。央视按台号排列，能打开的主流地址用实测 1080p |
+| `www/live-all-v3.m3u` | 播放器直播表。线上 `fongmi.json` 的 `lives` 指向这个地址。央视按台号排列。台湾、日本、韩国、英国、美国用实测能解出画面的直接码流，不再指向多码率总表 |
 | `server/sports_cms.py` | 可选：把多个 CMS 聚合成体育分类的小服务，监听 127.0.0.1:18082 / optional sports aggregator |
 | `server/muzi-sports.service` | systemd 单元 / systemd unit |
 | `server/muzi-tv.locations` | nginx `location` 片段，在你的 server 块里 include / nginx snippet |

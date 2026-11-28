@@ -36,6 +36,16 @@ class LivePlaylistTest(unittest.TestCase):
         self.assertLess(sats.index(next(s for s in sats if s.startswith("湖南"))), sats.index(next(s for s in sats if s.startswith("重庆"))))
         self.assertTrue(rows[0][1].startswith("CCTV-1"))
         self.assertIn("1080p", rows[0][1])
+        abroad = {}
+        for group, name in rows:
+            if group in ("台湾", "日本", "韩国", "英国", "美国"):
+                abroad.setdefault(group, []).append(name)
+        self.assertGreaterEqual(len(abroad["台湾"]), 7)
+        self.assertGreaterEqual(len(abroad["日本"]), 3)
+        self.assertGreaterEqual(len(abroad["韩国"]), 20)
+        self.assertGreaterEqual(len(abroad["英国"]), 40)
+        self.assertGreaterEqual(len(abroad["美国"]), 50)
+        self.assertTrue(all(re.search(r"\(\d+p\)$", name) for names in abroad.values() for name in names))
 
 if __name__ == "__main__":
     unittest.main()
