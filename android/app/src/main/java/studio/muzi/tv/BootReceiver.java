@@ -3,15 +3,16 @@ package studio.muzi.tv;
 import android.content.BroadcastReceiver;
 import android.content.Context;
 import android.content.Intent;
-import java.io.File;
 
-/* loaded from: classes3.dex */
 public class BootReceiver extends BroadcastReceiver {
-    @Override // android.content.BroadcastReceiver
+    @Override
     public void onReceive(Context c, Intent i) {
-        if (!"android.intent.action.BOOT_COMPLETED".equals(i.getAction()) || new File(c.getFilesDir(), "disable-home-redirect").exists()) {
-            return;
+        if (c == null || i == null || !HomeBoot.bootAction(i.getAction()) || !HomeBoot.enabled(c.getFilesDir())) return;
+        try {
+            c.startActivity(HomeBoot.desktopIntent(c));
+        } catch (RuntimeException e) {
+            android.util.Log.w("MuziHome", "boot start failed", e);
         }
-        c.startActivity(new Intent(c, (Class<?>) MainActivity.class).addFlags(android.content.Intent.FLAG_ACTIVITY_NEW_TASK | android.content.Intent.FLAG_ACTIVITY_CLEAR_TOP));
+        HomeBoot.scheduleFollow(c);
     }
 }

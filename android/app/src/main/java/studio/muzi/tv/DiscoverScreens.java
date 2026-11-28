@@ -4,6 +4,7 @@ import android.graphics.Canvas;
 import android.graphics.Paint;
 import android.graphics.Typeface;
 import android.graphics.drawable.GradientDrawable;
+import android.os.Build;
 import android.text.TextUtils;
 import android.view.KeyEvent;
 import android.view.View;
@@ -1171,7 +1172,7 @@ final class DiscoverScreens {
     static /* synthetic */ void lambda$card$20(MainActivity a, GradientDrawable focusRing, View v, boolean focused) {
         v.animate().scaleX(focused ? 1.06f : 1.0f).scaleY(focused ? 1.06f : 1.0f).setDuration(120L).start();
         v.setTranslationZ(focused ? a.dp(12.0f) : 0.0f);
-        v.setForeground(focused ? focusRing : null);
+        showFocus(v, focusRing, focused);
     }
 
     private static View channelCard(final MainActivity a, final LiveGuide.Channel channel) {
@@ -1221,10 +1222,37 @@ final class DiscoverScreens {
         return card;
     }
 
+    /** API 23+ keeps the foreground ring. API 22 draws the same stroke above the card. */
+    static void showFocus(View v, GradientDrawable ring, boolean focused) {
+        if (Build.VERSION.SDK_INT >= 23) {
+            Sdk23.setForeground(v, focused ? ring : null);
+            return;
+        }
+        if (!(v instanceof ViewGroup)) {
+            v.setBackground(focused ? ring : null);
+            return;
+        }
+        ViewGroup group = (ViewGroup) v;
+        View overlay = null;
+        for (int i = 0; i < group.getChildCount(); i++) {
+            if ("api22-focus".equals(String.valueOf(group.getChildAt(i).getTag()))) overlay = group.getChildAt(i);
+        }
+        if (overlay == null) {
+            overlay = new View(v.getContext());
+            overlay.setTag("api22-focus");
+            overlay.setFocusable(false);
+            overlay.setClickable(false);
+            group.addView(overlay, new ViewGroup.LayoutParams(-1, -1));
+        }
+        overlay.setBackground(focused ? ring : null);
+        overlay.setVisibility(focused ? View.VISIBLE : View.INVISIBLE);
+    }
+
     static /* synthetic */ void lambda$channelCard$22(MainActivity a, GradientDrawable focusRing, GradientDrawable rest, View v, boolean focused) {
         v.animate().scaleX(focused ? 1.05f : 1.0f).scaleY(focused ? 1.05f : 1.0f).setDuration(120L).start();
         v.setTranslationZ(focused ? a.dp(10.0f) : 0.0f);
-        v.setForeground(focused ? focusRing : null);
+        if (Build.VERSION.SDK_INT >= 23) Sdk23.setForeground(v, focused ? focusRing : null);
+        else rest.setStroke(focused ? a.dp(3.0f) : 0, -1);
         v.setBackground(rest);
     }
 

@@ -22,7 +22,8 @@ import org.json.JSONObject;
  * Startup update check for the family launcher.
  * Default manifest: https://zhishixingqiu.top/tv/version.json (studio key, package studio.muzi.tv).
  * Override with config.json "updateUrl", or Gradle -PmuziUpdateUrl / -PmuziBaseUrl.
- * Android 6: external-cache file URI for legacy Xiaomi installer; API24+ uses read-only content URI.
+ * Android 5.1 and 6 use an external-cache file URI for the legacy installer; API 24+ uses a read-only content URI.
+ * One studio package updates every installed desktop. After that, API 22 reads android51.fongmi, API 23 reads fongmi, and API 24+ reads fongmiModern when it fits. A package whose maxSdk is below the device is never offered. An entry without an https URL and sha256 is skipped, so a player that is not uploaded yet cannot block the desktop update.
  */
 public final class Updater {
     public static final String VERSION_URL = "https://zhishixingqiu.top/tv/version.json";
@@ -42,8 +43,8 @@ public final class Updater {
     public static void check(Activity a){foreground=new java.lang.ref.WeakReference<>(a);checkInternal(a,true);}
     private static synchronized void checkInternal(final Activity a,final boolean manual){
         if(working||downloading)return;
-        if(Build.VERSION.SDK_INT==23&&a.checkSelfPermission(android.Manifest.permission.WRITE_EXTERNAL_STORAGE)!=android.content.pm.PackageManager.PERMISSION_GRANTED){
-            if(manual||!storagePrompted){storagePrompted=true;a.runOnUiThread(()->a.requestPermissions(new String[]{android.Manifest.permission.WRITE_EXTERNAL_STORAGE},REQUEST_STORAGE));}return;
+        if(Build.VERSION.SDK_INT==23&&!Sdk23.hasWriteStorage(a)){
+            if(manual||!storagePrompted){storagePrompted=true;a.runOnUiThread(()->Sdk23.requestWriteStorage(a));}return;
         }
         working=true;lastCheck=System.currentTimeMillis();
         final String manifest=versionUrl(a);
@@ -57,7 +58,7 @@ public final class Updater {
         showing=true;final Intent install=ready;
         new AlertDialog.Builder(a).setTitle(readyLabel+"更新已准备好")
          .setMessage("版本 "+readyName+" 已下载并校验。保留桌面布局和应用数据，系统可能需要确认安装。")
-         .setPositiveButton("安装更新",(d,w)->{ready=null;try{if(Build.VERSION.SDK_INT>=26&&!a.getPackageManager().canRequestPackageInstalls()){ready=install;a.startActivity(new Intent(android.provider.Settings.ACTION_MANAGE_UNKNOWN_APP_SOURCES,Uri.parse("package:"+a.getPackageName())));return;}a.getSharedPreferences("updater",0).edit().putLong("pendingVersion",readyCode).putString("pendingPackage",readyPackage).apply();a.startActivityForResult(install,REQUEST_INSTALL);}catch(Exception e){Log.w(TAG,"cannot open installer",e);ready=install;Toast.makeText(a,"无法打开安装器，请稍后重试",Toast.LENGTH_LONG).show();}})
+         .setPositiveButton("安装更新",(d,w)->{ready=null;try{if(Build.VERSION.SDK_INT>=26&&!Sdk26.canRequestPackageInstalls(a)){ready=install;a.startActivity(new Intent(android.provider.Settings.ACTION_MANAGE_UNKNOWN_APP_SOURCES,Uri.parse("package:"+a.getPackageName())));return;}a.getSharedPreferences("updater",0).edit().putLong("pendingVersion",readyCode).putString("pendingPackage",readyPackage).apply();a.startActivityForResult(install,REQUEST_INSTALL);}catch(Exception e){Log.w(TAG,"cannot open installer",e);ready=install;Toast.makeText(a,"无法打开安装器，请稍后重试",Toast.LENGTH_LONG).show();}})
          .setNegativeButton("明天提醒",(d,w)->{a.getSharedPreferences("updater",0).edit().putLong("deferCode",readyCode).putLong("deferUntil",System.currentTimeMillis()+86400000L).apply();ready=null;})
          .setOnCancelListener(d->{a.getSharedPreferences("updater",0).edit().putLong("deferCode",readyCode).putLong("deferUntil",System.currentTimeMillis()+86400000L).apply();ready=null;}).setOnDismissListener(d->showing=false).show();
     }
@@ -98,21 +99,66 @@ public final class Updater {
         }
     }
 
+    static boolean fitsSdk(JSONObject o,int sdk){
+        if(o==null)return false;
+        if(o.optInt("minSdk",Integer.MAX_VALUE)>sdk)return false;
+        return !o.has("maxSdk")||o.optInt("maxSdk")>=sdk;
+    }
+    static boolean publishable(JSONObject o){
+        return o!=null&&o.optString("url","").startsWith("https://")&&o.optString("sha256","").matches("(?i)[0-9a-f]{64}");
+    }
+    static final String PLAYER_PACKAGE="com.fongmi.android.tv";
+    static final String DESKTOP_PACKAGE="studio.muzi.tv";
+    static JSONObject targetObject(JSONObject v,String target){
+        if(target.startsWith("android51.")){
+            JSONObject channel=v.optJSONObject("android51");
+            return channel==null?null:channel.optJSONObject(target.substring("android51.".length()));
+        }
+        return v.optJSONObject(target);
+    }
+    /** Player channels stay on the player package. fongmiModern does not end with "fongmi". */
+    static String packageFor(String target){
+        if("fongmi".equals(target)||"fongmiModern".equals(target)||"android51.fongmi".equals(target))return PLAYER_PACKAGE;
+        if("studio".equals(target)||"android51.studio".equals(target))return DESKTOP_PACKAGE;
+        throw new IllegalArgumentException("未知更新通道");
+    }
+    static void requirePackage(JSONObject o,String pkg){
+        if(o!=null&&!pkg.equals(o.optString("package",pkg)))throw new IllegalArgumentException("更新包名不匹配");
+    }
+    /** Channel selected for this device, then the package-name check offer() enforces. Empty when nothing is offered. */
+    static String channelPackage(JSONObject v,int studio,int player,int sdk){
+        String target=nextTarget(v,studio,player,sdk);
+        if(target.isEmpty())return "";
+        String pkg=packageFor(target);
+        requirePackage(targetObject(v,target),pkg);
+        return pkg;
+    }
     static String nextTarget(JSONObject v,int studio,int player,int sdk){
-        JSONObject f=v.optJSONObject("fongmi"),s=v.optJSONObject("studio");
-        if(player>=0&&f!=null&&f.optLong("versionCode",0)>player&&f.optInt("minSdk",Integer.MAX_VALUE)<=sdk)return "fongmi";
-        if(s!=null&&s.optLong("versionCode",0)>studio&&s.optInt("minSdk",Integer.MAX_VALUE)<=sdk)return "studio";
+        JSONObject modern=v.optJSONObject("fongmiModern"),f=v.optJSONObject("fongmi"),s=v.optJSONObject("studio");
+        JSONObject channel=v.optJSONObject("android51");
+        JSONObject api22=channel==null?null:channel.optJSONObject("fongmi");
+        JSONObject api22Desktop=channel==null?null:channel.optJSONObject("studio");
+        if(player>=0){
+            if(sdk<=22&&fitsSdk(api22,sdk)&&publishable(api22)&&api22.optLong("versionCode",0)>player)return "android51.fongmi";
+            String playerTarget="";
+            long playerCode=-1;
+            if(sdk>=24&&fitsSdk(modern,sdk)&&publishable(modern)&&modern.optLong("versionCode",0)>player){playerTarget="fongmiModern";playerCode=modern.optLong("versionCode",0);}
+            if(sdk>22&&fitsSdk(f,sdk)&&publishable(f)&&f.optLong("versionCode",0)>player&&f.optLong("versionCode",0)>playerCode)playerTarget="fongmi";
+            if(!playerTarget.isEmpty())return playerTarget;
+        }
+        if(fitsSdk(s,sdk)&&publishable(s)&&s.optLong("versionCode",0)>studio)return "studio";
+        if(sdk<=22&&fitsSdk(api22Desktop,sdk)&&publishable(api22Desktop)&&api22Desktop.optLong("versionCode",0)>studio)return "android51.studio";
         return "";
     }
-    private static void offerUpdates(Activity a,JSONObject v,boolean manual){String target=nextTarget(v,(int)installedCode(a,a.getPackageName()),(int)installedCode(a,"com.fongmi.android.tv"),Build.VERSION.SDK_INT);if(target.isEmpty()){if(manual)a.runOnUiThread(()->Toast.makeText(a,"桌面与播放器已是当前系统的最新版本",Toast.LENGTH_SHORT).show());return;}boolean player=target.equals("fongmi");offer(a,v.optJSONObject(target),player?"com.fongmi.android.tv":a.getPackageName(),player?"木子影界":"木子桌面",manual);}
+    private static void offerUpdates(Activity a,JSONObject v,boolean manual){String target=nextTarget(v,(int)installedCode(a,a.getPackageName()),(int)installedCode(a,PLAYER_PACKAGE),Build.VERSION.SDK_INT);if(target.isEmpty()){if(manual)a.runOnUiThread(()->Toast.makeText(a,"桌面与播放器已是当前系统的最新版本",Toast.LENGTH_SHORT).show());return;}String pkg=packageFor(target);JSONObject o=targetObject(v,target);requirePackage(o,pkg);offer(a,o,pkg,PLAYER_PACKAGE.equals(pkg)?"木子影界":"木子桌面",manual);}
 
     private static void offer(final Activity a, final JSONObject o, String pkg, final String label, final boolean manual) {
         if (o == null) return;
         long remote = o.optLong("versionCode", 0), local = installedCode(a, pkg);
         if (remote <= local) { if(manual) a.runOnUiThread(() -> Toast.makeText(a, "当前已是最新版本", Toast.LENGTH_SHORT).show()); return; }
-        if (o.optInt("minSdk", Integer.MAX_VALUE) > Build.VERSION.SDK_INT) { if(manual) a.runOnUiThread(() -> Toast.makeText(a, "新版本不兼容当前系统", Toast.LENGTH_LONG).show()); return; }
+        if (!fitsSdk(o, Build.VERSION.SDK_INT)) { if(manual) a.runOnUiThread(() -> Toast.makeText(a, "新版本不兼容当前系统", Toast.LENGTH_LONG).show()); return; }
         final String url = o.optString("url"), sha = o.optString("sha256"), name = o.optString("versionName");
-        if(!pkg.equals(o.optString("package",pkg)))throw new IllegalArgumentException("更新包名不匹配");
+        requirePackage(o,pkg);
         android.content.SharedPreferences prefs=a.getSharedPreferences("updater",0);
         if(!manual&&prefs.getLong("deferCode",0)==remote&&prefs.getLong("deferUntil",0)>System.currentTimeMillis())return;
         download(a,url,sha,pkg,name,remote,manual);
@@ -183,7 +229,7 @@ public final class Updater {
     static void validateCandidate(PackageInfo candidate,PackageInfo current,String pkg,long remote)throws Exception {
         if(candidate==null||!pkg.equals(candidate.packageName)||candidate.versionCode<=current.versionCode||candidate.versionCode!=remote)throw new Exception("安装包身份或版本不匹配");
         if(candidate.signatures==null||candidate.signatures.length==0||!java.util.Arrays.equals(candidate.signatures,current.signatures))throw new Exception("签名不同，已阻止覆盖安装");
-        if(Build.VERSION.SDK_INT>=24&&candidate.applicationInfo.minSdkVersion>Build.VERSION.SDK_INT)throw new Exception("新版本不兼容当前系统");
+        if(Build.VERSION.SDK_INT>=24&&Sdk24.apkRequiresNewerSdk(candidate,Build.VERSION.SDK_INT))throw new Exception("新版本不兼容当前系统");
     }
     static byte[] get(String u) throws Exception {
         if(!u.startsWith("https://"))throw new Exception("更新信息必须使用HTTPS");

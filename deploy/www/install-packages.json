@@ -1,7 +1,45 @@
 {
   "desktopUniversal": true,
   "playerPackagesUnchanged": false,
+  "desktopRelease": {
+    "package": "studio.muzi.tv",
+    "versionCode": 129,
+    "versionName": "1.2.8",
+    "minSdk": 22,
+    "note": "One desktop APK for Android 5.1, Android 6, and Android 7+. No native code, so armeabi-v7a and arm64 devices can install it. The sideload build is debug-signed; production televisions that already have 1.2.7 need the existing release key before this replaces the live studio entry."
+  },
   "profiles": [
+    {
+      "name": "安卓5.1组合",
+      "minSdk": 22,
+      "maxSdk": 22,
+      "abis": [
+        "armeabi-v7a"
+      ],
+      "desktop": {
+        "package": "studio.muzi.tv",
+        "versionCode": 129,
+        "versionName": "1.2.8",
+        "minSdk": 22,
+        "sha256": "91db6bd49ef42a321820414c4fee831f656d4924a6543fb1d38c0b5b64f6d48d",
+        "artifact": "android/app/build/outputs/apk/debug/muzi-studio-1.2.8-sideload.apk"
+      },
+      "player": {
+        "status": "unsigned-local",
+        "published": false,
+        "package": "com.fongmi.android.tv",
+        "baseline": "FongMi 4.0.7 commit 6f0d2b5a08 plus the catalog home",
+        "versionName": "4.0.7-muzi-api22.2",
+        "versionCode": 423,
+        "minSdk": 21,
+        "abi": "armeabi-v7a",
+        "entryVersion": 1,
+        "sha256": "0378976f79dcf9868e788fb36bd74ce510299b5bf73eed2fce395a381382ba58",
+        "artifact": "player-api22/out/Muzi-Player-4.0.7-muzi-api22.2-unsigned.apk",
+        "build": "player-api22/build.sh",
+        "note": "Unsigned and zipaligned. versionCode stays 423 because 424 belongs to Android 6. Opens on 首页 with playback history above the movie recommendations; the OK key opens a history title. Not published on the live fongmi entry."
+      }
+    },
     {
       "name": "安卓6兼容组合",
       "minSdk": 23,

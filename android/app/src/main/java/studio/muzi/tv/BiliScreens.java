@@ -8,8 +8,6 @@ import android.view.View;
 import android.view.ViewGroup;
 import android.view.ViewParent;
 import android.webkit.CookieManager;
-import android.webkit.WebResourceError;
-import android.webkit.WebResourceRequest;
 import android.webkit.WebSettings;
 import android.webkit.WebView;
 import android.webkit.WebViewClient;
@@ -127,7 +125,16 @@ final class BiliScreens {
         final TextView status = mainActivity.text("正在打开…", 16);
         root.addView(scroller);
         root.addView(status);
-        WebView web = new WebView(mainActivity);
+        final WebView web;
+        try {
+            web = new WebView(mainActivity);
+        } catch (Throwable t) {
+            status.setText("这台电视没有可用的网页组件");
+            mainActivity.toast("这台电视没有可用的网页组件");
+            mainActivity.setContentView(root);
+            bar.getChildAt(0).requestFocus();
+            return;
+        }
         web.setLayerType(android.view.View.LAYER_TYPE_SOFTWARE, null);
         web.setFocusable(true);
         web.setFocusableInTouchMode(true);
@@ -169,11 +176,8 @@ final class BiliScreens {
             }
 
             @Override // android.webkit.WebViewClient
-            public void onReceivedError(WebView view, WebResourceRequest request, WebResourceError error) {
-                if (request == null || !request.isForMainFrame() || error == null) {
-                    return;
-                }
-                status.setText("打开失败：" + ((Object) error.getDescription()));
+            public void onReceivedError(WebView view, int errorCode, String description, String failingUrl) {
+                status.setText("打开失败：" + (description == null ? "" : description));
             }
         });
         root.addView(web, new LinearLayout.LayoutParams(-1, 0, 1.0f));

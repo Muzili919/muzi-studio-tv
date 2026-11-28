@@ -1,9 +1,22 @@
 plugins { id 'java' }
 repositories { mavenCentral(); google() }
+configurations { aarJars }
 dependencies {
+ aarJars 'androidx.test:monitor:1.7.2'
+ aarJars 'androidx.test:core:1.6.1'
  compileOnly 'org.robolectric:android-all:15-robolectric-12650502'
+ testImplementation 'org.robolectric:android-all:15-robolectric-12650502'
  testImplementation 'junit:junit:4.13.2'
  testImplementation 'org.robolectric:robolectric:4.14.1'
+ testImplementation fileTree(dir: layout.buildDirectory.dir('aar-jars'), include: '*.jar')
 }
+tasks.register('extractAarJars', Copy) {
+ into layout.buildDirectory.dir('aar-jars')
+ configurations.aarJars.files.each { aar ->
+  from(zipTree(aar)) { include 'classes.jar'; rename { aar.name.replace('.aar','') + '-classes.jar' } }
+ }
+}
+tasks.named('compileTestJava').configure { dependsOn 'extractAarJars' }
+tasks.named('test').configure { dependsOn 'extractAarJars' }
 sourceSets {main.java.srcDirs=[];test.java.srcDirs=['testsrc']}
-compileJava {source fileTree('../../android/app/src/main/java'){include '**/DesktopView.java','**/LakeMotion.java','**/Updater.java','**/LegacyTls.java','**/ApkProvider.java'};source fileTree('stubs')}
+compileJava {source fileTree('../../android/app/src/main/java'){include '**/DesktopView.java','**/LakeMotion.java','**/Updater.java','**/SdkCompat.java','**/LegacyTls.java','**/ApkProvider.java','**/HomeBoot.java','**/BootReceiver.java','**/BootFollowReceiver.java'};source fileTree('stubs')}
