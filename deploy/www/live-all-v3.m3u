@@ -137,10 +137,12 @@ http://38.64.72.148/hls/modn/list/4005/chunklist0.m3u8
 http://38.64.72.148/hls/modn/list/4027/chunklist0.m3u8
 #EXTINF:-1 group-title="台湾",ZWTV 中旺电视 (1080p)
 http://38.64.72.148/hls/modn/list/4010/chunklist0.m3u8
+#EXTINF:-1 http-referrer="http://japan.cgntv.net/" group-title="日本",CGNTV Japan 好消息日本 (1080p)
+https://d2p4mrcwl6ly4.cloudfront.net/out/v1/8d50f69fdbbf411a8d302743e4263716/CGNWebLiveJP_1.m3u8
 #EXTINF:-1 group-title="日本",QVC (1080p)
 https://d1flvb4iqlercm.cloudfront.net/live/live_1080p_2nd.m3u8
-#EXTINF:-1 group-title="日本",Shop Channel 日本购物频道 (720p)
-https://stream3.shopch.jp/httporiginlivech1/ch1.stream_800p/chunklist.m3u8
+#EXTINF:-1 group-title="日本",Shop Channel 日本购物频道 (1080p)
+https://stream3.shopch.jp/httporiginlivech1/ch1.stream_1280p/chunklist.m3u8
 #EXTINF:-1 group-title="日本",Weathernews 天气新闻 (720p)
 https://rch01e-alive-hls.akamaized.net/38fb45b25cdb05a1/out/v1/4e907bfabc684a1dae10df8431a84d21/index_3.m3u8
 #EXTINF:-1 group-title="韩国",ABN (720p)
@@ -149,10 +151,24 @@ https://vod2.abn.co.kr/IPHONE/abn.m3u8
 http://amdlive-ch01.ctnd.com.edgesuite.net/arirang_3ch/smil:arirang_3ch.smil/chunklist_b3256000_sleng.m3u8
 #EXTINF:-1 group-title="韩国",Arirang TV 阿里郎电视 (1080p)
 http://amdlive-ch01.ctnd.com.edgesuite.net/arirang_1ch/smil:arirang_1ch.smil/chunklist_b3256000_sleng.m3u8
-#EXTINF:-1 group-title="韩国",BBS TV (1080p)
+#EXTINF:-1 group-title="韩国",Arirang UN 阿里郎联合国 (1080p)
+https://amdlive-ch02-ctnd-com.akamaized.net/arirang_2ch/smil:arirang_2ch.smil/chunklist_b3256000_sleng.m3u8
+#EXTINF:-1 group-title="韩国",BBS 佛教放送 (1080p)
 http://bbstv.clouducs.com:1935/bbstv-live/livestream/chunklist_w1140736550.m3u8
-#EXTINF:-1 group-title="韩国",BTN TV (1080p)
+#EXTINF:-1 group-title="韩国",BTN 佛教TV (1080p)
 https://btn.nowcdn.co.kr/btn/btnlive2m/chunklist_w1668330058.m3u8
+#EXTINF:-1 group-title="韩国",EBS 1 教育一台 (400p)
+https://ebsonair.ebs.co.kr/ebs1familypc/familypc1m/chunklist.m3u8
+#EXTINF:-1 group-title="韩国",EBS 2 教育二台 (400p)
+https://ebsonair.ebs.co.kr/ebs2familypc/familypc1m/chunklist.m3u8
+#EXTINF:-1 group-title="韩国",EBS English 英语教育 (400p)
+https://ebsonair.ebs.co.kr/plus3familypc/familypc1m/chunklist.m3u8
+#EXTINF:-1 group-title="韩国",EBS Kids 儿童 (400p)
+https://ebsonair.ebs.co.kr/ebsufamilypc/familypc1m/chunklist.m3u8
+#EXTINF:-1 group-title="韩国",EBS Plus 1 (400p)
+https://ebsonair.ebs.co.kr/plus1familypc/familypc1m/chunklist.m3u8
+#EXTINF:-1 group-title="韩国",EBS Plus 2 (400p)
+https://ebsonair.ebs.co.kr/plus2familypc/familypc1m/chunklist.m3u8
 #EXTINF:-1 group-title="韩国",FGTV (720p)
 https://fgtvlive.fgtv.com/smil:fgtv.smil/chunklist_b1128000.m3u8
 #EXTINF:-1 group-title="韩国",GCN (720p)
@@ -163,48 +179,52 @@ https://etv.publichs.com/live5.stream/chunklist.m3u8
 https://gstv-myshop.gsshop.com/myshop_hd/myshop_hd.stream/medialist_12347274917124648945_hls.m3u8
 #EXTINF:-1 group-title="韩国",GS Shop (720p)
 https://gstv-gsshop.gsshop.com/gsshop_hd/gsshop_hd.stream/medialist_12347274917124648945_hls.m3u8
-#EXTINF:-1 group-title="韩国",Gugak TV (1080p)
-https://mgugaklive.nowcdn.co.kr/gugakvideo/gugakvideo.stream/chunklist_w1426293351.m3u8
-#EXTINF:-1 group-title="韩国",Gugbang TV (1080p)
-http://mediaworks.dema.mil.kr:1935/live_edge/cudo.sdp/chunklist_w1341272959.m3u8
-#EXTINF:-1 group-title="韩国",HLAM-DTV (720p)
-http://vod.mpmbc.co.kr:1935/live/encoder-tv/chunklist_w1399209674.m3u8
-#EXTINF:-1 group-title="韩国",HLAN-DTV (1080p)
-https://stream.chmbc.co.kr/TV/myStream/chunklist_w553493809.m3u8
-#EXTINF:-1 group-title="韩国",HLAO-DTV (720p)
-http://211.33.246.4:32954/cj_live/myStream.sdp/chunklist_w1053703185.m3u8
-#EXTINF:-1 group-title="韩国",HLAT-DTV (1080p)
-https://5c3639aa99149.streamlock.net/live_TV/tv/chunklist_w1819222352.m3u8
-#EXTINF:-1 group-title="韩国",HLCQ-DTV (720p)
-https://ns1.tjmbc.co.kr/live/myStream.sdp/chunklist_w616083597.m3u8
 #EXTINF:-1 group-title="韩国",Hyundai Home Shopping + Shop (720p)
 https://dtvstreaming.hyundaihmall.com/newcjp3/_definst_/newcjpstream.smil/chunklist_b500000.m3u8
-#EXTINF:-1 group-title="韩国",KCTV (720p)
+#EXTINF:-1 group-title="韩国",KCTV 光州 (720p)
 http://119.77.96.184:1935/chn05/chn05/chunklist_w2056915787.m3u8
-#EXTINF:-1 group-title="韩国",KTV (1080p)
+#EXTINF:-1 group-title="韩国",KTV 政策放送 (1080p)
 https://hlive.ktv.go.kr/live/klive_h.stream/chunklist_w962830792.m3u8
 #EXTINF:-1 group-title="韩国",Lotte Home Shopping (720p)
 https://pchlslivesw.lotteimall.com/live/livestream/lotteimalllive_mp4_1.m3u8
-#EXTINF:-1 group-title="韩国",NBS (720p)
+#EXTINF:-1 group-title="韩国",NBS 农业放送 (720p)
 https://media.joycorp.co.kr:4443/live/ngrp:live_all/chunklist_w1104637876_b1349152.m3u8
 #EXTINF:-1 group-title="韩国",NHTV (720p)
 http://116.122.159.135/nonghyup/_definst_/nhlive/chunklist_w14900863.m3u8
-#EXTINF:-1 group-title="韩国",OUN (1080p)
-https://live.knou.ac.kr/knou1/live1/chunklist.m3u8?solsessionid=a01470398606551c9eb921b2db726a81
 #EXTINF:-1 group-title="韩国",RUTC TV (720p)
 http://d26sxnc75smwvh.cloudfront.net/livehttporigin/rutclive_720p2.stream/chunklist.m3u8
+#EXTINF:-1 group-title="韩国",SBS JIBS 济州 (720p)
+https://media.jibs.co.kr/stream/1_2000_151302/index.m3u8
 #EXTINF:-1 group-title="韩国",Shinsegae TV Shopping (720p)
 https://liveout.catenoid.net/live-02-shinsegaetvshopping/shinsegaetvshopping_720p/chunklist.m3u8
 #EXTINF:-1 group-title="韩国",Shopping NT (720p)
 https://live.shoppingntmall.com/live/10011/chunklist_w1988820983.m3u8
-#EXTINF:-1 group-title="韩国",TBS TV 日本TBS (1080p)
+#EXTINF:-1 group-title="韩国",TBS 首尔 (1080p)
 https://cdntv.tbs.seoul.kr/tbs/tbs_tv_web.smil/chunklist_b4692000.m3u8
-#EXTINF:-1 group-title="韩国",TV Chosun (720p)
+#EXTINF:-1 group-title="韩国",TV朝鲜 (720p)
 http://onair.cdn.tvchosun.com/origin1/_definst_/tvchosun_s1/chunklist.m3u8
-#EXTINF:-1 group-title="韩国",TV Chosun 2 (720p)
+#EXTINF:-1 group-title="韩国",TV朝鲜2 (720p)
 http://onair2.cdn.tvchosun.com/origin2/_definst_/tvchosun_s3/chunklist.m3u8
 #EXTINF:-1 group-title="韩国",W Shopping (720p)
 https://liveout.catenoid.net/live-05-wshopping/wshopping_1500k/chunklist.m3u8
+#EXTINF:-1 group-title="韩国",YTN 联合新闻 (1080p)
+https://ytnlive.ytn.co.kr/ytn/_definst_/ytnlive_stream_20220426/medialist_9171188557012390620_hls.m3u8
+#EXTINF:-1 group-title="韩国",丽水MBC (1080p)
+https://5c3639aa99149.streamlock.net/live_TV/tv/chunklist_w1819222352.m3u8
+#EXTINF:-1 group-title="韩国",国乐放送 (1080p)
+https://mgugaklive.nowcdn.co.kr/gugakvideo/gugakvideo.stream/chunklist_w1426293351.m3u8
+#EXTINF:-1 group-title="韩国",国防TV (1080p)
+http://mediaworks.dema.mil.kr:1935/live_edge/cudo.sdp/chunklist_w1341272959.m3u8
+#EXTINF:-1 group-title="韩国",大田MBC (720p)
+https://ns1.tjmbc.co.kr/live/myStream.sdp/chunklist_w616083597.m3u8
+#EXTINF:-1 group-title="韩国",忠北MBC (720p)
+http://211.33.246.4:32954/cj_live/myStream.sdp/chunklist_w1053703185.m3u8
+#EXTINF:-1 group-title="韩国",春川MBC (1080p)
+https://stream.chmbc.co.kr/TV/myStream/chunklist_w553493809.m3u8
+#EXTINF:-1 group-title="韩国",木浦MBC (720p)
+http://vod.mpmbc.co.kr:1935/live/encoder-tv/chunklist_w1399209674.m3u8
+#EXTINF:-1 group-title="韩国",韩国放送大学 (1080p)
+https://live.knou.ac.kr/knou1/live1/chunklist.m3u8?solsessionid=a01470398606551c9eb921b2db726a81
 #EXTINF:-1 group-title="英国",Afrobeat TV Entertainment (1080p)
 https://stream.ecable.tv/afrobeats/tracks-v1a1/mono.m3u8
 #EXTINF:-1 group-title="英国",Al Hiwar TV (1080p)

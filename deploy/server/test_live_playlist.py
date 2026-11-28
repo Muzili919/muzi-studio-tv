@@ -41,8 +41,10 @@ class LivePlaylistTest(unittest.TestCase):
             if group in ("台湾", "日本", "韩国", "英国", "美国"):
                 abroad.setdefault(group, []).append(name)
         self.assertGreaterEqual(len(abroad["台湾"]), 7)
-        self.assertGreaterEqual(len(abroad["日本"]), 3)
-        self.assertGreaterEqual(len(abroad["韩国"]), 20)
+        self.assertGreaterEqual(len(abroad["日本"]), 4)
+        self.assertGreaterEqual(len(abroad["韩国"]), 40)
+        self.assertTrue(any(name.startswith("YTN") for name in abroad["韩国"]))
+        self.assertTrue(any(name.startswith("CGNTV") for name in abroad["日本"]))
         self.assertGreaterEqual(len(abroad["英国"]), 40)
         self.assertGreaterEqual(len(abroad["美国"]), 50)
         self.assertTrue(all(re.search(r"\(\d+p\)$", name) for names in abroad.values() for name in names))
