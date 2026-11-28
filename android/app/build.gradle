@@ -20,12 +20,12 @@ android {
  buildFeatures { buildConfig true }
  defaultConfig {
   applicationId 'studio.muzi.tv'
-  // 1.2.8 is the first desktop that installs on Android 5.1 (API 22) and the
-  // same package used on Android 6 and newer. Live 1.2.7 is versionCode 128.
+  // 1.2.9 is the desktop that offers one update to every Android version.
+  // Live customers are still on 1.2.7 (128). The 5.1 television has 1.2.8 (129).
   minSdk 22
   targetSdk 34
-  versionCode = (project.findProperty('muziVersionCode') ?: '129').toInteger()
-  versionName = (project.findProperty('muziVersionName') ?: '1.2.8').toString()
+  versionCode = (project.findProperty('muziVersionCode') ?: '130').toInteger()
+  versionName = (project.findProperty('muziVersionName') ?: '1.2.9').toString()
   buildConfigField 'String', 'UPDATE_URL', '"' + muziUpdate.replace('\\', '\\\\').replace('"', '\\"') + '"'
   ndk { abiFilters 'armeabi-v7a' }
  }

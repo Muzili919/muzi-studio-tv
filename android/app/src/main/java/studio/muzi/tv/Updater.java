@@ -23,7 +23,7 @@ import org.json.JSONObject;
  * Default manifest: https://zhishixingqiu.top/tv/version.json (studio key, package studio.muzi.tv).
  * Override with config.json "updateUrl", or Gradle -PmuziUpdateUrl / -PmuziBaseUrl.
  * Android 5.1 and 6 use an external-cache file URI for the legacy installer; API 24+ uses a read-only content URI.
- * One release lists a player for each Android generation. API 22 reads android51, API 23 reads fongmi, API 24+ reads fongmiModern when that entry fits. A package whose maxSdk is below the device is never offered, so the Android 6 player cannot replace a newer player on Android 7+.
+ * One studio package updates every installed desktop. After that, API 22 reads android51.fongmi, API 23 reads fongmi, and API 24+ reads fongmiModern when it fits. A package whose maxSdk is below the device is never offered. An entry without an https URL and sha256 is skipped, so a player that is not uploaded yet cannot block the desktop update.
  */
 public final class Updater {
     public static final String VERSION_URL = "https://zhishixingqiu.top/tv/version.json";
@@ -104,6 +104,9 @@ public final class Updater {
         if(o.optInt("minSdk",Integer.MAX_VALUE)>sdk)return false;
         return !o.has("maxSdk")||o.optInt("maxSdk")>=sdk;
     }
+    static boolean publishable(JSONObject o){
+        return o!=null&&o.optString("url","").startsWith("https://")&&o.optString("sha256","").matches("(?i)[0-9a-f]{64}");
+    }
     static JSONObject targetObject(JSONObject v,String target){
         if(target.startsWith("android51.")){
             JSONObject channel=v.optJSONObject("android51");
@@ -112,22 +115,20 @@ public final class Updater {
         return v.optJSONObject(target);
     }
     static String nextTarget(JSONObject v,int studio,int player,int sdk){
-        if(sdk<=22){
-            JSONObject channel=v.optJSONObject("android51");
-            if(channel!=null){
-                JSONObject f=channel.optJSONObject("fongmi"),s=channel.optJSONObject("studio");
-                if(player>=0&&fitsSdk(f,sdk)&&f.optLong("versionCode",0)>player)return "android51.fongmi";
-                if(fitsSdk(s,sdk)&&s.optLong("versionCode",0)>studio)return "android51.studio";
-                return "";
-            }
-        }
         JSONObject modern=v.optJSONObject("fongmiModern"),f=v.optJSONObject("fongmi"),s=v.optJSONObject("studio");
-        String playerTarget="";
-        long playerCode=-1;
-        if(sdk>=24&&player>=0&&fitsSdk(modern,sdk)&&modern.optLong("versionCode",0)>player){playerTarget="fongmiModern";playerCode=modern.optLong("versionCode",0);}
-        if(player>=0&&fitsSdk(f,sdk)&&f.optLong("versionCode",0)>player&&f.optLong("versionCode",0)>playerCode)playerTarget="fongmi";
-        if(!playerTarget.isEmpty())return playerTarget;
-        if(fitsSdk(s,sdk)&&s.optLong("versionCode",0)>studio)return "studio";
+        JSONObject channel=v.optJSONObject("android51");
+        JSONObject api22=channel==null?null:channel.optJSONObject("fongmi");
+        JSONObject api22Desktop=channel==null?null:channel.optJSONObject("studio");
+        if(player>=0){
+            if(sdk<=22&&fitsSdk(api22,sdk)&&publishable(api22)&&api22.optLong("versionCode",0)>player)return "android51.fongmi";
+            String playerTarget="";
+            long playerCode=-1;
+            if(sdk>=24&&fitsSdk(modern,sdk)&&publishable(modern)&&modern.optLong("versionCode",0)>player){playerTarget="fongmiModern";playerCode=modern.optLong("versionCode",0);}
+            if(sdk>22&&fitsSdk(f,sdk)&&publishable(f)&&f.optLong("versionCode",0)>player&&f.optLong("versionCode",0)>playerCode)playerTarget="fongmi";
+            if(!playerTarget.isEmpty())return playerTarget;
+        }
+        if(fitsSdk(s,sdk)&&publishable(s)&&s.optLong("versionCode",0)>studio)return "studio";
+        if(sdk<=22&&fitsSdk(api22Desktop,sdk)&&publishable(api22Desktop)&&api22Desktop.optLong("versionCode",0)>studio)return "android51.studio";
         return "";
     }
     private static void offerUpdates(Activity a,JSONObject v,boolean manual){String target=nextTarget(v,(int)installedCode(a,a.getPackageName()),(int)installedCode(a,"com.fongmi.android.tv"),Build.VERSION.SDK_INT);if(target.isEmpty()){if(manual)a.runOnUiThread(()->Toast.makeText(a,"桌面与播放器已是当前系统的最新版本",Toast.LENGTH_SHORT).show());return;}boolean player=target.endsWith("fongmi");offer(a,targetObject(v,target),player?"com.fongmi.android.tv":a.getPackageName(),player?"木子影界":"木子桌面",manual);}

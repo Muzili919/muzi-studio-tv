@@ -17,7 +17,7 @@
   },
   "android51": {
     "published": false,
-    "note": "Android 5.1 channel for the same release as the official players. Desktop reads it only when SDK is 22 or lower. Do not copy these objects over studio, fongmi, or fongmiModern.",
+    "note": "Android 5.1 player channel. Customers already running the live desktop update only after signed studio 1.2.9 (versionCode 130) replaces the live studio entry. Do not copy these objects over studio, fongmi, or fongmiModern.",
     "release": "muzi-tv-2026.11.22-r4",
     "lineup": "Live and VOD stay two desktop entries into one player. API 22 installs android51.fongmi, API 23 installs fongmi, API 24+ installs fongmiModern. Publish those three artifacts together when a release updates, and raise android51.fongmi.versionCode inside the unused band 408-420.",
     "studio": {
