@@ -20,8 +20,8 @@ import org.jf.dexlib2.immutable.reference.ImmutableMethodReference;
 
 import java.io.File;
 import java.io.FileOutputStream;
-import java.io.InputStream;
 import java.nio.charset.StandardCharsets;
+import java.nio.file.Files;
 import java.security.MessageDigest;
 import java.util.ArrayList;
 import java.util.Collections;
@@ -35,6 +35,11 @@ import java.util.zip.ZipFile;
  * Same-length rename of Java 8 types that API 22 cannot resolve, plus a small extra dex that
  * defines those names. classes.dex is already within a few hundred method ids of the 65536 limit,
  * so the new types cannot be inserted into it.
+ *
+ * The rename changes string contents. Android 5.1 dexopt rejects a dex whose string or type
+ * table is no longer in UTF-16 code-unit order and reports install error -11. After the
+ * rename, each touched dex is rewritten so those tables and every index that points at them
+ * are sorted again.
  */
 public class Patch {
     static final String[][] PAIRS = {
@@ -80,11 +85,16 @@ public class Patch {
         int patchedStrings = 0;
         for (String name : names) {
             byte[] raw = dexes.get(name);
-            patchedStrings += patchStrings(raw);
+            int changed = patchStrings(raw);
+            patchedStrings += changed;
+            if (changed > 0) raw = resort(raw);
+            verifySorted(raw);
             try (FileOutputStream o = new FileOutputStream(new File(outDir, name))) { o.write(raw); }
         }
         List<ClassDef> extras = buildStubs();
-        DexFileFactory.writeDexFile(new File(outDir, "classes7.dex").getPath(), new ImmutableDexFile(Opcodes.forApi(21), extras));
+        File extra = new File(outDir, "classes7.dex");
+        DexFileFactory.writeDexFile(extra.getPath(), new ImmutableDexFile(Opcodes.forApi(21), extras));
+        verifySorted(Files.readAllBytes(extra.toPath()));
         System.out.println("patched strings " + patchedStrings + " stubs " + extras.size());
     }
 
@@ -189,6 +199,66 @@ public class Patch {
         int sum = (int) adler.getValue();
         dex[8] = (byte) sum; dex[9] = (byte) (sum >> 8); dex[10] = (byte) (sum >> 16); dex[11] = (byte) (sum >> 24);
         return n;
+    }
+
+    /** Rewrite one dex so string, type, proto, field, method, and class tables match Android 5.1 order. */
+    static byte[] resort(byte[] raw) throws Exception {
+        File in = File.createTempFile("dexin", ".dex");
+        File out = File.createTempFile("dexout", ".dex");
+        try {
+            try (FileOutputStream o = new FileOutputStream(in)) { o.write(raw); }
+            DexFile dex = DexFileFactory.loadDexFile(in, Opcodes.forApi(21));
+            DexFileFactory.writeDexFile(out.getPath(), new ImmutableDexFile(Opcodes.forApi(21), dex.getClasses()));
+            return Files.readAllBytes(out.toPath());
+        } finally {
+            in.delete();
+            out.delete();
+        }
+    }
+
+    static void verifySorted(byte[] dex) {
+        int strings = u32(dex, 0x38);
+        int stringOff = u32(dex, 0x3c);
+        int[] units = null;
+        for (int i = 0; i < strings; i++) {
+            int[] cur = mutf8(dex, u32(dex, stringOff + i * 4));
+            if (units != null && compareUnits(units, cur) >= 0) throw new IllegalStateException("string table is not sorted at " + i);
+            units = cur;
+        }
+        int types = u32(dex, 0x40);
+        int typeOff = u32(dex, 0x44);
+        int[] prevType = null;
+        for (int i = 0; i < types; i++) {
+            int[] cur = mutf8(dex, u32(dex, stringOff + u32(dex, typeOff + i * 4) * 4));
+            if (prevType != null && compareUnits(prevType, cur) >= 0) throw new IllegalStateException("type table is not sorted at " + i);
+            prevType = cur;
+        }
+        if (dex[4] != '0' || dex[5] != '3' || dex[6] != '5') throw new IllegalStateException("dex version is not 035");
+    }
+
+    static int[] mutf8(byte[] dex, int pos) {
+        int[] len = uleb(dex, pos);
+        int start = len[1];
+        int end = start;
+        while (dex[end] != 0) end++;
+        int[] units = new int[end - start];
+        int n = 0;
+        for (int i = start; i < end; ) {
+            int a = dex[i++] & 255;
+            if (a < 0x80) units[n++] = a;
+            else if (a < 0xE0) units[n++] = ((a & 0x1f) << 6) | (dex[i++] & 0x3f);
+            else units[n++] = ((a & 0x0f) << 12) | ((dex[i++] & 0x3f) << 6) | (dex[i++] & 0x3f);
+        }
+        if (n == units.length) return units;
+        int[] trimmed = new int[n];
+        System.arraycopy(units, 0, trimmed, 0, n);
+        return trimmed;
+    }
+
+    static int compareUnits(int[] a, int[] b) {
+        int n = Math.min(a.length, b.length);
+        for (int i = 0; i < n; i++) if (a[i] != b[i]) return a[i] - b[i];
+        return a.length - b.length;
     }
 
     static List<ClassDef> buildStubs() {

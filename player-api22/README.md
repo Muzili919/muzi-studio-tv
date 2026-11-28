@@ -11,7 +11,7 @@ player-api22/port.sh /path/to/FongMi-4.0.7-muzi.17.apk
 
 脚本先核对官方包 SHA256 `7f45652bf2fc4152941ab96957038e53a4dc42f3866878a8a682684a4ac4741c`，再把 API 22 不存在的 Java 8 类型名改到额外 dex 里的同长度替身，并用 apktool 把 minSdk 改为 22、versionCode 改为 421、versionName 改为 `4.0.7-muzi.17-api22`。不读取签名钥匙。
 
-核对过的 421 产物：minSdk 22，native-code 只有 `armeabi-v7a`，应用名「木子影界」，`studio.muzi.entry.version` 为整数 1，SHA256 `ba13b40f470ebad0f467c84d72a3c9819354841f6089b9e324e864da45b1e51d`。这份包保留官方首页，没有下面三项改动。
+核对过的 421 产物：minSdk 22，native-code 只有 `armeabi-v7a`，应用名「木子影界」，`studio.muzi.entry.version` 为整数 1，SHA256 `8c092623e0f59fee62b5122427ed3bd45b833844756e1f73193c38a1f808086d`。改名后字符串表和类型表已按安卓 5.1 要求重排，dex 版本仍是 035。这份包保留官方首页，没有下面三项改动。
 
 安卓 5.1 电视上已安装的 407 用的是源码首页。那一版海报格子每次滚动都拆掉重建，继续观看不在主页上，推荐又按分数把旧片留在最前。修正包用 `player-api22/build.sh`：
 
