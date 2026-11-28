@@ -25,13 +25,18 @@
         "artifact": "android/app/build/outputs/apk/debug/muzi-studio-1.2.8-sideload.apk"
       },
       "player": {
-        "status": "not-built",
+        "status": "unsigned-local",
+        "published": false,
         "package": "com.fongmi.android.tv",
         "baseline": "FongMi/TV 6f0d2b5a08e0f324502d480e3b0f83232b9c3947",
         "versionName": "4.0.7-api22",
         "versionCode": 407,
         "minSdk": 21,
-        "note": "Upstream 4.0.7 at that commit is minSdk 21 with an armeabi-v7a flavor. versionCode 407 cannot replace muzi.12/17 (424/429) or 5.7.8 (579/583). A from-source build still fails: app/libs/*.aar is not in git, and compilation misses danmaku, the Media3 FFmpeg extension, and the DLNA cast library. The packaged muzi.12 dex references 1124 APIs that do not exist on API 22, so its manifest cannot simply be lowered."
+        "abi": "armeabi-v7a",
+        "sha256": "365c3c31e8439a1c9a305a4c271763c604d47d0640c34be93159115eccbe369b",
+        "artifact": "player-api22/out/muzi-player-4.0.7-api22-armeabi-v7a-unsigned.apk",
+        "build": "player-api22/build.sh",
+        "note": "Unsigned and zipaligned. versionCode 407 cannot replace Android 6 (424/429) or Android 7+ (579/583). Not published on the live fongmi entry."
       }
     },
     {

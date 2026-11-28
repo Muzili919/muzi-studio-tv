@@ -1,0 +1,243 @@
+diff --git a/app/build.gradle b/app/build.gradle
+index 16c976975..f110e50d1 100644
+--- a/app/build.gradle
++++ b/app/build.gradle
+@@ -14,7 +14,7 @@ android {
+         //noinspection ExpiredTargetSdkVersion
+         targetSdk 28
+         versionCode 407
+-        versionName "4.0.7"
++        versionName "4.0.7-api22"
+         javaCompileOptions {
+             annotationProcessorOptions {
+                 arguments = ["room.schemaLocation": "$projectDir/schemas".toString(), "eventBusIndex": "com.fongmi.android.tv.event.EventIndex"]
+@@ -87,6 +87,24 @@ dependencies {
+     implementation project(':catvod')
+     implementation project(':chaquo')
+     implementation project(':quickjs')
++    implementation project(':hook')
++    implementation project(':forcetech')
++    implementation project(':jianpian')
++    implementation project(':thunder')
++    implementation project(':tvbus')
++    implementation "androidx.media3:media3-exoplayer:$media3Version"
++    implementation "androidx.media3:media3-exoplayer-hls:$media3Version"
++    implementation "androidx.media3:media3-exoplayer-dash:$media3Version"
++    implementation "androidx.media3:media3-exoplayer-rtsp:$media3Version"
++    implementation "androidx.media3:media3-exoplayer-smoothstreaming:$media3Version"
++    implementation "androidx.media3:media3-ui:$media3Version"
++    implementation "androidx.media3:media3-session:$media3Version"
++    implementation "androidx.media3:media3-datasource-okhttp:$media3Version"
++    implementation "androidx.media3:media3-database:$media3Version"
++    implementation 'io.github.anilbeesetti:nextlib-media3ext:1.8.0-0.9.0'
++    implementation 'com.github.bilibili.DanmakuFlameMaster:DanmakuFlameMaster:0.9.25'
++    implementation 'com.github.bilibili.DanmakuFlameMaster:ndkbitmap-armv7a:0.9.25'
++    implementation 'com.github.devin1014.DLNA-Cast:dmr:v2.0.0'
+     implementation 'androidx.appcompat:appcompat:1.7.1'
+     implementation 'androidx.media:media:1.7.0'
+     implementation 'androidx.room:room-runtime:2.7.2'
+diff --git a/app/src/main/AndroidManifest.xml b/app/src/main/AndroidManifest.xml
+index 8e652eeac..c2873aa4c 100644
+--- a/app/src/main/AndroidManifest.xml
++++ b/app/src/main/AndroidManifest.xml
+@@ -3,6 +3,13 @@
+     xmlns:tools="http://schemas.android.com/tools"
+     tools:ignore="ScopedStorage">
+ 
++    <!-- DLNA Cast 2.0 declares minSdk 24. Keep this player at API 21 so Android 5.1
++         can install it. Casting is not required for local playback. -->
++    <uses-sdk tools:overrideLibrary="com.android.cast.dlna.core,com.android.cast.dlna.dmr" />
++    <uses-feature android:name="android.hardware.location" android:required="false" />
++    <uses-feature android:name="android.hardware.location.gps" android:required="false" />
++    <uses-feature android:name="android.hardware.screen.landscape" android:required="false" />
++
+     <uses-permission android:name="android.permission.INTERNET" />
+     <uses-permission android:name="android.permission.ACCESS_WIFI_STATE" />
+     <uses-permission android:name="android.permission.ACCESS_NETWORK_STATE" />
+diff --git a/app/src/main/java/com/fongmi/android/tv/player/Players.java b/app/src/main/java/com/fongmi/android/tv/player/Players.java
+index 0def8a37a..d2ab169f9 100644
+--- a/app/src/main/java/com/fongmi/android/tv/player/Players.java
++++ b/app/src/main/java/com/fongmi/android/tv/player/Players.java
+@@ -130,7 +130,7 @@ public class Players implements Player.Listener, ParseCallback {
+         exoPlayer.setAudioAttributes(AudioAttributes.DEFAULT, true);
+         exoPlayer.addAnalyticsListener(new EventLogger());
+         exoPlayer.setHandleAudioBecomingNoisy(true);
+-        view.setRender(Setting.getRender());
++        // Stock Media3 PlayerView has no setRender. The TV default is a SurfaceView.
+         exoPlayer.setPlayWhenReady(true);
+         exoPlayer.addListener(this);
+         view.setPlayer(exoPlayer);
+diff --git a/app/src/main/java/com/fongmi/android/tv/player/exo/ExoUtil.java b/app/src/main/java/com/fongmi/android/tv/player/exo/ExoUtil.java
+index 599d0cb6b..350430258 100644
+--- a/app/src/main/java/com/fongmi/android/tv/player/exo/ExoUtil.java
++++ b/app/src/main/java/com/fongmi/android/tv/player/exo/ExoUtil.java
+@@ -59,7 +59,9 @@ public class ExoUtil {
+     }
+ 
+     public static RenderersFactory buildRenderersFactory(int renderMode) {
+-        return new NextRenderersFactory(App.get()).setAudioPrefer(Setting.isAudioPrefer()).setVideoPrefer(Setting.isVideoPrefer()).setEnableDecoderFallback(true).setExtensionRendererMode(renderMode);
++        // Upstream called setAudioPrefer/setVideoPrefer on a private Media3 build.
++        // nextlib 1.8.0-0.9.0 only exposes the stock DefaultRenderersFactory switches.
++        return new NextRenderersFactory(App.get()).setEnableDecoderFallback(true).setExtensionRendererMode(renderMode);
+     }
+ 
+     public static MediaSource.Factory buildMediaSourceFactory() {
+@@ -96,7 +98,7 @@ public class ExoUtil {
+         exo.getSubtitleView().setStyle(getCaptionStyle());
+         exo.getSubtitleView().setApplyEmbeddedFontSizes(false);
+         exo.getSubtitleView().setApplyEmbeddedStyles(!Setting.isCaption());
+-        if (Setting.getSubtitlePosition() != 0) exo.getSubtitleView().setBottomPosition(Setting.getSubtitlePosition());
++        if (Setting.getSubtitlePosition() != 0) exo.getSubtitleView().setBottomPaddingFraction(Setting.getSubtitlePosition());
+         if (Setting.getSubtitleTextSize() != 0) exo.getSubtitleView().setFractionalTextSize(Setting.getSubtitleTextSize());
+     }
+ 
+@@ -109,7 +111,7 @@ public class ExoUtil {
+     }
+ 
+     public static String getMimeType(int errorCode) {
+-        if (errorCode == PlaybackException.ERROR_CODE_PARSING_MANIFEST_UNSUPPORTED || errorCode == PlaybackException.ERROR_CODE_PARSING_MANIFEST_MALFORMED) return MimeTypes.APPLICATION_OCTET;
++        if (errorCode == PlaybackException.ERROR_CODE_PARSING_MANIFEST_UNSUPPORTED || errorCode == PlaybackException.ERROR_CODE_PARSING_MANIFEST_MALFORMED) return "application/octet-stream";
+         if (errorCode == PlaybackException.ERROR_CODE_PARSING_CONTAINER_UNSUPPORTED || errorCode == PlaybackException.ERROR_CODE_PARSING_CONTAINER_MALFORMED || errorCode == PlaybackException.ERROR_CODE_IO_UNSPECIFIED) return MimeTypes.APPLICATION_M3U8;
+         return null;
+     }
+@@ -120,10 +122,8 @@ public class ExoUtil {
+         builder.setSubtitleConfigurations(getSubtitleConfigs(subs));
+         if (drm != null) builder.setDrmConfiguration(drm.get());
+         if (mimeType != null) builder.setMimeType(mimeType);
+-        builder.setAds(Sniffer.getRegex(uri));
+         builder.setMediaId(uri.toString());
+         builder.setImageDurationMs(15000);
+-        builder.setDecode(decode);
+         return builder.build();
+     }
+ 
+diff --git a/app/src/main/java/com/fongmi/android/tv/player/exo/TrackNameProvider.java b/app/src/main/java/com/fongmi/android/tv/player/exo/TrackNameProvider.java
+index f4ca5f6b4..e40389305 100644
+--- a/app/src/main/java/com/fongmi/android/tv/player/exo/TrackNameProvider.java
++++ b/app/src/main/java/com/fongmi/android/tv/player/exo/TrackNameProvider.java
+@@ -154,7 +154,7 @@ public class TrackNameProvider {
+         else if (mimeType.contains(MimeTypes.AUDIO_AMR)) return "AMR";
+         else if (mimeType.contains(MimeTypes.AUDIO_AMR_NB)) return "AMR-NB";
+         else if (mimeType.contains(MimeTypes.AUDIO_AMR_WB)) return "AMR-WB";
+-        else if (mimeType.contains(MimeTypes.AUDIO_AV3A)) return "AV3A";
++        else if (mimeType.contains("audio/av3a")) return "AV3A";
+         else if (mimeType.contains(MimeTypes.VIDEO_MP4)) return "MP4";
+         else if (mimeType.contains(MimeTypes.VIDEO_FLV)) return "FLV";
+         else if (mimeType.contains(MimeTypes.VIDEO_AV1)) return "AV1";
+diff --git a/app/src/main/java/com/fongmi/android/tv/ui/dialog/SubtitleDialog.java b/app/src/main/java/com/fongmi/android/tv/ui/dialog/SubtitleDialog.java
+index 2c19baaea..24ae24d4e 100644
+--- a/app/src/main/java/com/fongmi/android/tv/ui/dialog/SubtitleDialog.java
++++ b/app/src/main/java/com/fongmi/android/tv/ui/dialog/SubtitleDialog.java
+@@ -69,29 +69,38 @@ public final class SubtitleDialog extends BaseDialog {
+     }
+ 
+     private void onUp(View view) {
+-        subtitleView.addPosition(0.005f);
+-        Setting.putSubtitlePosition(subtitleView.getPosition());
++        float next = Setting.getSubtitlePosition() + 0.005f;
++        subtitleView.setBottomPaddingFraction(next);
++        Setting.putSubtitlePosition(next);
+     }
+ 
+     private void onDown(View view) {
+-        subtitleView.subPosition(0.005f);
+-        Setting.putSubtitlePosition(subtitleView.getPosition());
++        float next = Math.max(0f, Setting.getSubtitlePosition() - 0.005f);
++        subtitleView.setBottomPaddingFraction(next);
++        Setting.putSubtitlePosition(next);
++    }
++
++    private float textSize() {
++        float saved = Setting.getSubtitleTextSize();
++        return saved == 0f ? 0.0533f : saved;
+     }
+ 
+     private void onLarge(View view) {
+-        subtitleView.addTextSize(0.002f);
+-        Setting.putSubtitleTextSize(subtitleView.getTextSize());
++        float next = textSize() + 0.002f;
++        subtitleView.setFractionalTextSize(next);
++        Setting.putSubtitleTextSize(next);
+     }
+ 
+     private void onSmall(View view) {
+-        subtitleView.subTextSize(0.002f);
+-        Setting.putSubtitleTextSize(subtitleView.getTextSize());
++        float next = Math.max(0.01f, textSize() - 0.002f);
++        subtitleView.setFractionalTextSize(next);
++        Setting.putSubtitleTextSize(next);
+     }
+ 
+     private void onReset(View view) {
+         Setting.putSubtitleTextSize(0.0f);
+         Setting.putSubtitlePosition(0.0f);
+-        subtitleView.setBottomPosition(0.0f);
++        subtitleView.setBottomPaddingFraction(0.05f);
+         subtitleView.setUserDefaultTextSize();
+     }
+ 
+diff --git a/app/src/main/res/values-zh-rCN/strings.xml b/app/src/main/res/values-zh-rCN/strings.xml
+index 15d7b87f6..6b0090871 100644
+--- a/app/src/main/res/values-zh-rCN/strings.xml
++++ b/app/src/main/res/values-zh-rCN/strings.xml
+@@ -1,7 +1,7 @@
+ <resources xmlns:xliff="http://schemas.android.com/apk/res-auto">
+ 
+     <!-- App -->
+-    <string name="app_name">影视</string>
++    <string name="app_name">木子影界</string>
+ 
+     <!-- Vod -->
+     <string name="vod_last">上次看到<xliff:g name="name">%s</xliff:g></string>
+diff --git a/app/src/main/res/values-zh-rTW/strings.xml b/app/src/main/res/values-zh-rTW/strings.xml
+index 29abfb190..ed5c4e9b1 100644
+--- a/app/src/main/res/values-zh-rTW/strings.xml
++++ b/app/src/main/res/values-zh-rTW/strings.xml
+@@ -1,7 +1,7 @@
+ <resources xmlns:xliff="http://schemas.android.com/apk/res-auto">
+ 
+     <!-- App -->
+-    <string name="app_name">影視</string>
++    <string name="app_name">木子影界</string>
+ 
+     <!-- Vod -->
+     <string name="vod_last">上次看到<xliff:g name="name">%s</xliff:g></string>
+diff --git a/app/src/main/res/values/strings.xml b/app/src/main/res/values/strings.xml
+index 44f936ac7..76c7e17d7 100644
+--- a/app/src/main/res/values/strings.xml
++++ b/app/src/main/res/values/strings.xml
+@@ -1,7 +1,7 @@
+ <resources xmlns:tools="http://schemas.android.com/tools" xmlns:xliff="http://schemas.android.com/apk/res-auto" tools:ignore="MissingTranslation">
+ 
+     <!-- App -->
+-    <string name="app_name">TV</string>
++    <string name="app_name">木子影界</string>
+ 
+     <!-- Vod -->
+     <string name="vod_last">Last seen <xliff:g name="name">%s</xliff:g></string>
+diff --git a/chaquo/requirements.txt b/chaquo/requirements.txt
+index b9e5886aa..aba09a7c9 100644
+--- a/chaquo/requirements.txt
++++ b/chaquo/requirements.txt
+@@ -1,6 +1,6 @@
+ lxml
+ ujson
+-pyquery
++pyquery==1.4.3
+ requests
+ jsonpath
+ cachetools
+diff --git a/settings.gradle b/settings.gradle
+index e9187e09e..449d1ba03 100644
+--- a/settings.gradle
++++ b/settings.gradle
+@@ -24,4 +24,9 @@ include ':app'
+ include ':catvod'
+ include ':chaquo'
+ include ':quickjs'
++include ':hook'
++include ':forcetech'
++include ':jianpian'
++include ':thunder'
++include ':tvbus'
+ rootProject.name = "TV"
