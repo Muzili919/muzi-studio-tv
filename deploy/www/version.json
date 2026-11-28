@@ -31,15 +31,15 @@
     "fongmi": {
       "package": "com.fongmi.android.tv",
       "versionCode": 407,
-      "versionName": "4.0.7-api22",
+      "versionName": "4.0.7-muzi-api22",
       "minSdk": 21,
       "maxSdk": 22,
       "abi": "armeabi-v7a",
       "label": "木子影界",
       "published": false,
       "unsigned": true,
-      "sha256": "365c3c31e8439a1c9a305a4c271763c604d47d0640c34be93159115eccbe369b",
-      "artifact": "player-api22/out/muzi-player-4.0.7-api22-armeabi-v7a-unsigned.apk",
+      "sha256": "450201207dbfdff61f85c6fc38a715c370b958ec5f1fa7c70f7698b97a7defad",
+      "artifact": "player-api22/out/muzi-player-4.0.7-muzi-api22-armeabi-v7a-unsigned.apk",
       "note": "Not on the live channel. versionCode 407 is below the Android 6 player (424/429) and the Android 7+ player (579/583), so it cannot replace them. Sign the unsigned APK locally before install. Build with player-api22/build.sh."
     }
   }

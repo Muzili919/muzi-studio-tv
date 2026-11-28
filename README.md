@@ -26,7 +26,7 @@ cd android
 # android/app/build/outputs/apk/debug/muzi-studio-1.2.8-sideload.apk
 ```
 
-正式签名仍用原来的 `MUZI_KEYSTORE` 执行 `./gradlew assembleRelease`。没有这把钥匙时 release 包未签名，不能直接安装。不要把调试签名包同步到现有 Android 6/7+ 电视的联网升级清单，签名不同会被拒绝覆盖。安卓 6 仍是 4.0.7-muzi 线，安卓 7 及以上仍是 5.7.8，不要互相覆盖。Android 5.1 另有未签名的 4.0.7-api22，见 [player-api22](player-api22/README.md) 和 [1.2.8 发布说明](docs/releases/1.2.8.md)。
+正式签名仍用原来的 `MUZI_KEYSTORE` 执行 `./gradlew assembleRelease`。没有这把钥匙时 release 包未签名，不能直接安装。不要把调试签名包同步到现有 Android 6/7+ 电视的联网升级清单，签名不同会被拒绝覆盖。安卓 6 仍是 4.0.7-muzi 线，安卓 7 及以上仍是 5.7.8，不要互相覆盖。Android 5.1 另有未签名的 4.0.7-muzi-api22，见 [player-api22](player-api22/README.md) 和 [1.2.8 发布说明](docs/releases/1.2.8.md)。
 
 ## 构建 / Build
 ```bash
