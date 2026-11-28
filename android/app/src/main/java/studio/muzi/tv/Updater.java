@@ -23,7 +23,7 @@ import org.json.JSONObject;
  * Default manifest: https://zhishixingqiu.top/tv/version.json (studio key, package studio.muzi.tv).
  * Override with config.json "updateUrl", or Gradle -PmuziUpdateUrl / -PmuziBaseUrl.
  * Android 5.1 and 6 use an external-cache file URI for the legacy installer; API 24+ uses a read-only content URI.
- * Player selection never offers a package whose maxSdk is below the device, so the Android 6 player cannot replace a newer player on Android 7+.
+ * One release lists a player for each Android generation. API 22 reads android51, API 23 reads fongmi, API 24+ reads fongmiModern when that entry fits. A package whose maxSdk is below the device is never offered, so the Android 6 player cannot replace a newer player on Android 7+.
  */
 public final class Updater {
     public static final String VERSION_URL = "https://zhishixingqiu.top/tv/version.json";
@@ -121,8 +121,12 @@ public final class Updater {
                 return "";
             }
         }
-        JSONObject f=v.optJSONObject("fongmi"),s=v.optJSONObject("studio");
-        if(player>=0&&fitsSdk(f,sdk)&&f.optLong("versionCode",0)>player)return "fongmi";
+        JSONObject modern=v.optJSONObject("fongmiModern"),f=v.optJSONObject("fongmi"),s=v.optJSONObject("studio");
+        String playerTarget="";
+        long playerCode=-1;
+        if(sdk>=24&&player>=0&&fitsSdk(modern,sdk)&&modern.optLong("versionCode",0)>player){playerTarget="fongmiModern";playerCode=modern.optLong("versionCode",0);}
+        if(player>=0&&fitsSdk(f,sdk)&&f.optLong("versionCode",0)>player&&f.optLong("versionCode",0)>playerCode)playerTarget="fongmi";
+        if(!playerTarget.isEmpty())return playerTarget;
         if(fitsSdk(s,sdk)&&s.optLong("versionCode",0)>studio)return "studio";
         return "";
     }
